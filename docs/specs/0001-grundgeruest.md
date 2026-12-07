@@ -27,7 +27,8 @@ IndexedDB zeigt.
 ### Enthalten
 
 - pnpm-Workspace mit den drei Paketen, TypeScript, ESLint, Prettier, Vitest, Playwright.
-- Alle absehbaren Abhängigkeiten der Roadmap (Liste unter `Entscheidungen`).
+- Alle absehbaren Abhängigkeiten der Roadmap (Liste unter `Entscheidungen`), ohne `@lhci/cli`
+  (Offene Fragen).
 - Makefile-Targets `test`, `typecheck`, `lint`, `e2e`, `dev`, `format`.
 - Mock-API: Worker-Start im Browser (Dev- und Production-Build), Server für Vitest, Öffnen der
   IndexedDB mit Schema-Version 1, Handler-Registrierung je Feature-Verzeichnis, Fehlerformat
@@ -35,6 +36,7 @@ IndexedDB zeigt.
 - Ein Endpunkt `GET /api/status` und der Startbildschirm, der ihn anzeigt, mit Lade- und
   Fehlerzustand.
 - Routen-Registrierung je Feature-Verzeichnis, Bildschirm „Seite nicht gefunden“.
+- Hinweis-Bildschirm, wenn der Service Worker der Mock-API nicht startet.
 - i18n-Grundlage: Texte je Feature in `messages/de.json` und `messages/en.json`, Prüfung auf
   fehlende und unbenutzte Schlüssel in `make lint`.
 - Playwright mit fünf Projekten für die vier Geräteklassen; `make e2e` startet den
@@ -80,6 +82,7 @@ Diese Spec verwendet keine Fachbegriffe. Technische Begriffe:
 | A13 | Der Pull Request hat einen Vorschau-Deploy auf Vercel. Die Vorschau-URL zeigt den Startbildschirm mit dem Demo-Status, und `/gibt-es-nicht` zeigt dort „Seite nicht gefunden“. | Bildschirm: Browser auf der Vorschau-URL |
 | A14 | `stack` in `harness/config.yml` nennt `nodejs 26` und `react 19`; `.nvmrc`, `engines.node` in `package.json` und die Setup-Action nennen Node.js 26; `make deps` ist erfolgreich. | Aufruf |
 | A15 | `project-rules/frontend.md`, `project-rules/backend.md`, `project-rules/testing.md` und `docs/architecture/overview.md` enthalten kein `TODO`; `.github/dependabot.yml` hat einen Eintrag für npm im Verzeichnis `/`. | Aufruf (`grep`) |
+| A16 | Startet der Service Worker der Mock-API nicht (Browser ohne Service Worker), zeigt die Seite statt der Anwendung einen Hinweis, dass die Demo einen Browser mit Service Worker braucht. Der Text kommt aus den `messages`-Dateien auf Deutsch und Englisch. | Bildschirm: End-to-End-Test auf allen Geräteprojekten |
 
 ## Contracts
 
@@ -111,8 +114,7 @@ Entscheidungen:
   `@dnd-kit/sortable`, `i18next`, `react-i18next`, `zod`, `msw`, `idb`, `uuid`.
 - Entwicklungs-Abhängigkeiten: `typescript`, `vite`, `@vitejs/plugin-react`, `vitest`, `jsdom`,
   `fake-indexeddb`, `@testing-library/react`, `@testing-library/dom`,
-  `@testing-library/user-event`, `@playwright/test`, `@axe-core/playwright`, `@lhci/cli`,
-  `zod-openapi`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`,
+  `@testing-library/user-event`, `@playwright/test`, `@axe-core/playwright`, `zod-openapi`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`,
   `eslint-plugin-jsx-a11y`, `prettier`, `@types/node`, `@types/react`, `@types/react-dom`.
 - Keine Datenbank im Container und kein Kommandozeilen-Befehl für Testdaten: Abweichung von T1.2
   und T3.5 nach ADR 0003. Datenmodell hier nur der Object Store `meta` in Schema-Version 1.
@@ -138,16 +140,18 @@ Dateien:
 - `scripts/check-messages.ts`: neu, meldet fehlende und unbenutzte Textschlüssel
 - `scripts/check-messages.test.ts`: neu
 - `scripts/free-port.ts`: neu, gibt einen freien Port aus
+- `scripts/tsconfig.json`: neu, Typprüfung der Skripte in `make typecheck`
 - `apps/web/package.json`: neu
 - `apps/web/index.html`: neu
 - `apps/web/tsconfig.json`: neu
 - `apps/web/vite.config.ts`: neu, auch Konfiguration von Vitest
 - `apps/web/playwright.config.ts`: neu, fünf Geräteprojekte, `webServer` mit `vite preview` auf dem Port aus der Umgebung
 - `apps/web/public/mockServiceWorker.js`: neu, erzeugt von `msw init`
-- `apps/web/src/main.tsx`: neu, startet den Worker, dann Query-Client, i18n und Router
+- `apps/web/src/main.tsx`: neu, startet den Worker, dann Query-Client, i18n und Router; ohne Worker der Hinweis-Bildschirm
 - `apps/web/src/app/router.tsx`: neu, sammelt `features/*/route.tsx` mit `import.meta.glob`
 - `apps/web/src/app/router.test.tsx`: neu
 - `apps/web/src/app/NotFoundScreen.tsx`: neu
+- `apps/web/src/app/UnsupportedBrowserScreen.tsx`: neu, Hinweis ohne Service Worker
 - `apps/web/src/app/messages/de.json`: neu
 - `apps/web/src/app/messages/en.json`: neu
 - `apps/web/src/api/http.ts`: neu, `fetch` mit Prüfung der Antwort gegen ein Schema und Fehler aus `Problem`
@@ -159,6 +163,7 @@ Dateien:
 - `apps/web/src/features/start/messages/en.json`: neu
 - `apps/web/src/test/setup.ts`: neu, Mock-API-Server und `fake-indexeddb` für Vitest
 - `apps/web/e2e/start.spec.ts`: neu
+- `apps/web/e2e/unsupported-browser.spec.ts`: neu
 - `packages/schema/package.json`: neu
 - `packages/schema/tsconfig.json`: neu
 - `packages/schema/src/index.ts`: neu
@@ -231,6 +236,7 @@ Tests:
 | A13 | Browser: Vorschau-URL des Pull Requests, `/` und `/gibt-es-nicht` |
 | A14 | Aufruf: `make deps`; `grep` in `.nvmrc`, `package.json`, `.github/actions/setup/action.yml` |
 | A15 | Aufruf: `grep -n TODO project-rules docs/architecture/overview.md`; `.github/dependabot.yml` lesen |
+| A16 | `apps/web/e2e/unsupported-browser.spec.ts`: shows the hint when the service worker does not start (alle Geräteprojekte, Kontext mit `serviceWorkers: 'block'`) |
 
 Testdaten-Zustände: nur `fresh` (neuer Browser-Kontext, leere IndexedDB). Contracts: keine neu
 zu erzeugen.
@@ -242,6 +248,23 @@ zu erzeugen.
   Schutz im Vercel-Projekt ab (Settings → Deployment Protection). (Morten Möller, 2026-12-07)
 - [x] Browser der Geräteprojekte: alle fünf in Chromium mit Emulation, oder `phone` und die
   Tablet-Projekte in WebKit? → Alle in Chromium. (Morten Möller, 2026-12-07)
+- [x] `@lhci/cli` ist unter `trustPolicy: no-downgrade` nicht installierbar
+  (`chromium-bidi@157.0.8090-0` über `lighthouse` und `puppeteer-core` hat keine
+  Provenance-Attestation). Weglassen oder `trustPolicyExclude`? → In 0001 weglassen, kein
+  `trustPolicyExclude`. Spec 0013 installiert es später oder nimmt ein anderes Werkzeug.
+  (Morten Möller, 2026-12-07)
+- [x] `make deps` meldet `GHSA-3924-r96c-gp9w` in `minimatch 11.0.9` (über `eslint`); die
+  korrigierte Version 11.0.10 erfüllt `minimumReleaseAge` erst ab 2026-12-07 20:39 Uhr (Berlin).
+  Warten, `minimumReleaseAgeExclude` oder Eintrag in `osv-scanner.toml`? → Warten, dann
+  `pnpm update minimatch`. Keine Ausnahme in `pnpm-workspace.yaml`, kein Eintrag in
+  `osv-scanner.toml`. (Morten Möller, 2026-12-07)
+- [x] Startet der Service Worker nicht, bleibt die Seite leer. Was zeigt die Seite? → Einen
+  Hinweis-Bildschirm auf Deutsch und Englisch, dass die Demo einen Browser mit Service Worker
+  braucht; Kriterium A16 mit Test. (Morten Möller, 2026-12-07)
+- [x] `scripts/tsconfig.json` steht nicht in der Dateiliste. → In Ordnung, nachgetragen.
+  (Morten Möller, 2026-12-07)
+- [x] Version in `packageManager`? → Die neueste Version von pnpm 12, die `minimumReleaseAge`
+  erfüllt: 12.25.1. (Morten Möller, 2026-12-07)
 
 ## Verifikationsplan
 
@@ -249,5 +272,6 @@ zu erzeugen.
 - make e2e (alle fünf Geräteprojekte), zwei Läufe zur selben Zeit in zwei Worktrees
 - betroffene Tests: `packages/mock-api/src/status/status.test.ts`,
   `apps/web/src/features/start/StartScreen.test.tsx`, `apps/web/src/app/router.test.tsx`,
-  `scripts/check-messages.test.ts`, `apps/web/e2e/start.spec.ts`
+  `scripts/check-messages.test.ts`, `apps/web/e2e/start.spec.ts`,
+  `apps/web/e2e/unsupported-browser.spec.ts`
 - Browser: Startbildschirm und „Seite nicht gefunden“ auf der Vorschau-URL von Vercel; Startbildschirm im Dev-Server

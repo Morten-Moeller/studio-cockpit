@@ -3,5 +3,9 @@
     "title": "Seite nicht gefunden",
     "text": "Unter dieser Adresse gibt es keine Seite.",
     "homeLink": "Zum Startbildschirm"
+  },
+  "unsupportedBrowser": {
+    "title": "Dieser Browser wird nicht unterstützt",
+    "text": "Die Demo braucht einen Browser mit Service Worker. Bitte öffne die Seite in einem aktuellen Browser außerhalb des privaten Modus."
   }
 }

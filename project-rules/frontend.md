@@ -45,7 +45,8 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   becomes an `ApiError` with `status` and `errorCode`; code branches on `errorCode`.
 - No hand-written type of an API response. Types come from `z.infer` of the schema (ADR 0002).
 - `main.tsx` starts the MSW worker before the first render, also in the production build
-  (ADR 0003).
+  (ADR 0003). When the worker does not start, the page shows
+  `UnsupportedBrowserScreen` instead of the application.
 
 ## UI
 
