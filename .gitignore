@@ -6,3 +6,6 @@ CLAUDE.local.md
 node_modules/
 .semgrep/
 osv-scanner-results.json
+dist/
+playwright-report/
+test-results/

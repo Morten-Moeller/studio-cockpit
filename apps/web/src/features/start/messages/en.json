@@ -1,0 +1,13 @@
+{
+  "title": "Studio Cockpit",
+  "loading": "Loading the demo status …",
+  "error": {
+    "text": "The demo status could not be loaded.",
+    "retry": "Try again"
+  },
+  "status": {
+    "heading": "Demo status",
+    "schemaVersion": "Schema version",
+    "createdAt": "Created at"
+  }
+}

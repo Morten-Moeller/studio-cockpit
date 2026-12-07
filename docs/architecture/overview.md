@@ -1,27 +1,67 @@
 # Systemübersicht
 
-## Kontext
+studio-cockpit ist eine Demo ohne Server-Backend (ADR 0003). Alles läuft im Browser; Vercel
+liefert nur statische Dateien aus (ADR 0005).
 
-<!-- Wer nutzt das System, welche fremden Systeme sind angebunden.
-     Ein Diagramm oder eine Tabelle. -->
+## Kontext
 
 | Akteur / System | Rolle | Schnittstelle |
 |---|---|---|
+| Besucher der Demo | öffnet die Anwendung im Browser, ohne Konto (ADR 0004) | HTTPS, statische Dateien |
+| Entwickler | klont das Repository, startet die Anwendung lokal | `make dev`, `make check`, `make e2e` |
+| Vercel | liefert den Production-Build aus, Vorschau je Pull Request | GitHub-Integration, `vercel.json` |
+| GitHub Actions | führt die Gates aus | `.github/workflows/quality-gates.yml`, `.github/actions/setup/action.yml` |
+
+Es gibt keine fremden Systeme zur Laufzeit. Keine Daten verlassen den Browser.
 
 ## Container
 
-<!-- Jeder laufende Teil: Name, Technik, Verantwortung, wie er erreichbar ist. -->
-
 | Container | Technik | Verantwortung | Spricht mit |
 |---|---|---|---|
+| Anwendung (`apps/web`) | React 19, React Router 8, TanStack Query 5, i18next, Vite 8 | Bildschirme, Routen, Texte, HTTP-Client | Mock-API über `fetch` auf `/api/*` |
+| Mock-API (`packages/mock-api`) | MSW 3 im Service Worker (`mockServiceWorker.js`), Handler im Hauptthread | beantwortet `/api/*`, im Dev-Server und im Production-Build | IndexedDB über `idb` |
+| Datenbank | IndexedDB des Browsers, Datenbank `studio-cockpit`, Schema-Version 1 | Daten je Browser | – |
+| Vertrag (`packages/schema`) | Zod 4 | Schemas und Typen der API (ADR 0002) | – |
+| Statisches Hosting | Vercel | liefert `apps/web/dist` aus, Rewrite aller Pfade ohne Datei auf `index.html` | – |
+
+Ablauf einer Anfrage: Ein Bildschirm liest über TanStack Query. `getJson`
+(`apps/web/src/api/http.ts`) sendet `fetch`. Der Service Worker von MSW fängt die Anfrage ab, der
+Handler des Features liest oder schreibt IndexedDB und antwortet. `getJson` prüft die Antwort
+gegen das Schema aus `packages/schema`.
+
+`apps/web/src/main.tsx` wartet auf den Start des Workers, bevor die Anwendung rendert. So trifft
+keine Anfrage auf das Netz.
 
 ## Modulgrenzen
 
-<!-- Welche Module es gibt, welche Abhängigkeitsrichtung erlaubt ist. Grundregeln stehen in
-     harness/architecture.md (A1 bis A7); hier nur, was das Projekt ergänzt. Eine Abweichung
-     von einer Grundregel ist ein ADR, das die Regelnummer nennt. -->
+Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packages/schema`.
+`apps/web` nutzt `packages/schema` auch direkt. Kein Paket importiert `apps/web`.
+
+| Modul | Inhalt | Nutzt |
+|---|---|---|
+| `apps/web/src/features/<feature>/` | Bildschirme, `route.tsx`, `messages/`, Tests eines Features | `ui`, `api`, `i18n`, `packages/schema` |
+| `apps/web/src/app/` | Router, Bildschirm „Seite nicht gefunden“ | Features nur über `import.meta.glob` |
+| `apps/web/src/api/` | HTTP-Client mit Prüfung gegen das Schema | `packages/schema` |
+| `apps/web/src/i18n/` | i18n-Instanz, Texte je Feature über `import.meta.glob` | – |
+| `packages/mock-api/src/<feature>/` | `handlers.ts`, Datenzugriff und Tests eines Features | `db`, `platform`, `packages/schema` |
+| `packages/mock-api/src/db/` | Schema der IndexedDB mit Versionsnummer | – |
+| `packages/mock-api/src/platform/` | technischer Code ohne Fachbegriffe (Problem Details) | `packages/schema` |
+
+Routen und Handler werden je Feature-Verzeichnis registriert: eine Datei `route.tsx` oder
+`handlers.ts` genügt, keine zentrale Datei nennt ein Feature. Ein Feature importiert kein anderes
+Feature. Details: `project-rules/frontend.md`, `project-rules/backend.md`.
+
+Abweichungen von Grundregeln: T1.2 und T3.5 (ADR 0003).
 
 ## Querschnitt
 
-<!-- Authentifizierung, Autorisierung, Logging, Fehlerbehandlung, Konfiguration:
-     je ein Satz und ein Verweis. -->
+- Authentifizierung und Autorisierung: keine; ein Nutzer je Browser (ADR 0004).
+- Logging: keines; A6.4 hat keinen Gegenstand (ADR 0003).
+- Fehlerbehandlung: Die Mock-API antwortet mit Problem Details nach RFC 9457 und `errorCode`
+  (`packages/mock-api/src/platform/problem.ts`); die Anwendung macht daraus einen `ApiError`
+  (`apps/web/src/api/http.ts`).
+- Konfiguration: keine Umgebungsvariablen und keine Secrets; derselbe Build läuft in Vorschau
+  und Production (ADR 0005).
+- Texte: i18next, Dateien je Feature auf Deutsch und Englisch; Sprache aus dem Browser, Rückfall
+  Deutsch (`apps/web/src/i18n/i18n.ts`).
+- Versionen des Stacks: `stack` in `harness/config.yml`, `.nvmrc`, `package.json` (ADR 0001).

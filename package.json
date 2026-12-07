@@ -1,0 +1,30 @@
+{
+  "name": "studio-cockpit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @studio-cockpit/web dev",
+    "build": "pnpm --filter @studio-cockpit/web build",
+    "test": "vitest run --dir scripts && pnpm -r test",
+    "typecheck": "tsc -p scripts/tsconfig.json && pnpm -r typecheck && pnpm build",
+    "lint": "eslint . --max-warnings 0 && prettier --check . && node scripts/check-messages.ts",
+    "format": "prettier --write .",
+    "e2e": "pnpm build && E2E_PORT=$(node scripts/free-port.ts) pnpm --filter @studio-cockpit/web e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

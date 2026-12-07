@@ -1,0 +1,7 @@
+{
+  "notFound": {
+    "title": "Page not found",
+    "text": "There is no page at this address.",
+    "homeLink": "Go to the start screen"
+  }
+}

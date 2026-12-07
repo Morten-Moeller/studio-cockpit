@@ -1,7 +1,7 @@
 ---
 id: "0001"
 title: Grundgerüst
-status: approved
+status: in Arbeit
 risk: high
 adrs: ["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008"]
 owner: Morten Möller
