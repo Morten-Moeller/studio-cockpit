@@ -1,14 +1,14 @@
 ---
 id: "0001"
 title: Grundgerüst
-status: in Arbeit
+status: done
 risk: high
 adrs: ["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008"]
 owner: Morten Möller
 created: 2026-12-07
 updated: 2026-12-07
 pr: "#2"
-note: "A1 und A14 nicht erfüllt: make deps meldet GHSA-3924-r96c-gp9w in minimatch 11.0.9; Update nach 20:39 Uhr"
+note: alle Kriterien erfüllt
 ---
 
 # Grundgerüst
