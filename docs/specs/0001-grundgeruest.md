@@ -1,7 +1,7 @@
 ---
 id: "0001"
 title: Grundgerüst
-status: in Arbeit
+status: Review
 risk: high
 adrs: ["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008"]
 owner: Morten Möller
@@ -255,12 +255,13 @@ zu erzeugen.
   (Morten Möller, 2026-12-07)
 - [x] `make deps` meldet `GHSA-3924-r96c-gp9w` in `minimatch 11.0.9` (über `eslint`); die
   korrigierte Version 11.0.10 erfüllt `minimumReleaseAge` erst ab 2026-12-07 20:39 Uhr (Berlin).
-  Warten, `minimumReleaseAgeExclude` oder Eintrag in `osv-scanner.toml`? → Warten, dann
-  `pnpm update minimatch`. Keine Ausnahme in `pnpm-workspace.yaml`, kein Eintrag in
+  Warten, `minimumReleaseAgeExclude` oder Eintrag in `osv-scanner.toml`? → Den Pull Request
+  sofort öffnen; `pnpm update minimatch` folgt nach 20:39 Uhr als eigener Commit. Bis dahin
+  schlägt `gates (deps)` fehl. Keine Ausnahme in `pnpm-workspace.yaml`, kein Eintrag in
   `osv-scanner.toml`. (Morten Möller, 2026-12-07)
 - [x] Startet der Service Worker nicht, bleibt die Seite leer. Was zeigt die Seite? → Einen
-  Hinweis-Bildschirm auf Deutsch und Englisch, dass die Demo einen Browser mit Service Worker
-  braucht; Kriterium A16 mit Test. (Morten Möller, 2026-12-07)
+  Hinweis-Bildschirm, dass die Demo einen Browser mit Service Worker braucht, in der Sprache
+  der Seite (Deutsch oder Englisch); Kriterium A16 mit Test. (Morten Möller, 2026-12-07)
 - [x] `scripts/tsconfig.json` steht nicht in der Dateiliste. → In Ordnung, nachgetragen.
   (Morten Möller, 2026-12-07)
 - [x] Version in `packageManager`? → Die neueste Version von pnpm 12, die `minimumReleaseAge`
