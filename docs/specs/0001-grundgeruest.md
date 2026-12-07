@@ -259,6 +259,10 @@ zu erzeugen.
   sofort öffnen; `pnpm update minimatch` folgt nach 20:39 Uhr als eigener Commit. Bis dahin
   schlägt `gates (deps)` fehl. Keine Ausnahme in `pnpm-workspace.yaml`, kein Eintrag in
   `osv-scanner.toml`. (Morten Möller, 2026-12-07)
+- [x] `gates (deps)` liest mit osv-scanner v2.0.2 nur 17 von 435 Paketen aus `pnpm-lock.yaml`.
+  Version heben, hier oder in einer eigenen Spec? → `OSV_VERSION` in
+  `.github/actions/setup/action.yml` auf `v2.7.1`, in diesem Pull Request als eigener Commit
+  zusammen mit dem Update von `minimatch`. (Morten Möller, 2026-12-07)
 - [x] Startet der Service Worker nicht, bleibt die Seite leer. Was zeigt die Seite? → Einen
   Hinweis-Bildschirm, dass die Demo einen Browser mit Service Worker braucht, in der Sprache
   der Seite (Deutsch oder Englisch); Kriterium A16 mit Test. (Morten Möller, 2026-12-07)
