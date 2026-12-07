@@ -70,7 +70,7 @@ if [ -n "$SINCE" ]; then
   [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "--since needs --head with a full commit SHA" >&2; exit 2; }
 fi
 
-GATE_FILES='^(Makefile|.*\.mk|harness/config\.yml|harness/risk-matrix\.yml|harness/scripts/(gate-scope|stack-check|drift)\.sh|osv-scanner\.toml|.*/osv-scanner\.toml|\.github/workflows/.*|\.github/actions/.*)$'
+GATE_FILES='^(Makefile|.*\.mk|harness/config\.yml|harness/risk-matrix\.yml|harness/scripts/(gate-scope|stack-check|drift|deps-scan)\.sh|osv-scanner\.toml|.*/osv-scanner\.toml|\.github/workflows/.*|\.github/actions/.*)$'
 
 run() { echo "run"; exit 0; }
 skip() { echo "skip: $1"; exit 0; }

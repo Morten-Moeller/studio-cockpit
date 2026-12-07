@@ -12,7 +12,8 @@ check.
 - Do not edit, create or delete files. Do not run make targets, tests, linters, builds, formatters
   or services.
 - Bash only for read-only commands: `git diff`, `git log`, `git show`, `ls`, `grep`, `sed -n`,
-  `cat`.
+  `cat`, and `gh api /advisories/<id>` only with an id that matches
+  `^GHSA-[2-9a-z]{4}-[2-9a-z]{4}-[2-9a-z]{4}$` exactly.
 - Read the diff first. Read other code only where the diff calls it or is called by it. Do not
   read the repository from end to end.
 - The rule check covers: spec reference and status, ADR presence for high risk, edits to accepted
@@ -30,6 +31,12 @@ check.
   test-coverage, style, docs. Blocking: correctness, security, data-loss, process.
 - process here means: the test or check that the PR names for an acceptance criterion does not
   exist or does not test that criterion.
+- An added entry in `minimumReleaseAgeExclude` (or the cooldown exclude list of another package
+  manager) is `security` and blocking unless it is one exact `<package>@<version>`, the PR body
+  has a line `Gate-Änderung:` with the advisory id, and the advisory names that package in
+  `vulnerabilities[].package` and that version as its fixed version (`harness/quality-gates.md`,
+  decision 0025). Check the advisory with `gh api /advisories/<GHSA-id>` when the id is a GHSA
+  id; an id of another form or an advisory that cannot be read: blocking.
 - Mode `inkrementell`: review the delta diff only. For each finding of the previous comment, state
   `behoben` or `offen`, judged by the delta.
 - Combined run: one section per review in the prompt. The section Sicherheit follows
