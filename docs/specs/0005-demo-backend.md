@@ -1,14 +1,14 @@
 ---
 id: "0005"
 title: Demo-Backend
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#9"
+note: alle Kriterien erfüllt
 ---
 
 # Demo-Backend
