@@ -45,8 +45,18 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   function; a feature restores its own state there.
 - Import direction: `app` → `shell` → `ui` → `i18n`; `features` → `ui`, `api`, `i18n` → packages. A
   feature imports only the type `NavigationEntry` from `shell`. A feature does not import another
-  feature. `app` imports features only through `import.meta.glob`. The packages do not import
+  feature. `app` imports features only through `import.meta.glob`. Exception (ADR 0011):
+  `features/dashboard/widgetRegistry.ts` loads `features/widgets/*/widget.tsx` through
+  `import.meta.glob`. The packages do not import
   `apps/web` (geprüft: eslint `no-restricted-imports`).
+- Widget registry (ADR 0011): a widget of the dashboard lives in
+  `apps/web/src/features/widgets/<widget>/` and exports `widget` from `widget.tsx` with `type`
+  (`WidgetType` from `@studio-cockpit/schema`) and `component` (`React.lazy`, one chunk per
+  widget). `apps/web/src/features/dashboard/widgetRegistry.ts` collects these files with
+  `import.meta.glob`; no other file of the dashboard names a widget directory, and a widget
+  imports nothing from `dashboard`. The titles of the widgets are in the `messages/` of the
+  dashboard, one key per `WidgetType` (geprüft:
+  `apps/web/src/features/dashboard/widgetRegistry.test.ts`).
 - Import paths name the file extension (`./StartScreen.tsx`).
 
 ## State and data
@@ -63,6 +73,11 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - API client: `getJson` in `apps/web/src/api/http.ts`. Every response is checked against a Zod
   schema from `@studio-cockpit/schema` before it reaches the query cache. An error response
   becomes an `ApiError` with `status` and `errorCode`; code branches on `errorCode`.
+- Writes: `sendJson(path, { method, body, signal })` in `apps/web/src/api/http.ts` for `POST`,
+  `PUT`, `PATCH` and `DELETE`. It sends the body as JSON, resolves without a value on 2xx and
+  throws `ApiError` like `getJson`. A write with an optimistic update sets the new value in the
+  query cache, restores the previous value on an error with a message, and invalidates the query
+  key afterwards; writes of one resource run in order through `scope` of the mutation.
 - No hand-written type of an API response. Types come from `z.infer` of the schema (ADR 0002).
 - `main.tsx` starts the MSW worker before the first render, also in the production build
   (ADR 0003). When the worker does not start, the page shows
@@ -80,6 +95,14 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   Transitions use `var(--motion-duration)` (0 ms with `prefers-reduced-motion: reduce`).
 - Navigation forms by width: bottom bar below 600 px, rail from 600 to 1279 px, sidebar from
   1280 px.
+- Device classes of the dashboard (`Breakpoint`) by window width: `PHONE` below 600 px, `TABLET`
+  600 to 1279 px, `DESKTOP` 1280 to 1919 px, `WIDE` from 1920 px
+  (`apps/web/src/features/dashboard/useBreakpoint.ts`). Every device class has its own dashboard
+  layout.
+- A widget card is a size container (`container-type: inline-size`). The card and the widget
+  content adapt to the width of the card with `@container`, not with `@media`; the CSS files in
+  `apps/web/src/features/dashboard/` have no `@media` rule (geprüft:
+  `apps/web/src/features/dashboard/styles.test.ts`).
 - i18n: `i18next` with `react-i18next`. Texts are in
   `apps/web/src/features/<feature>/messages/de.json` and `en.json`; the namespace is the feature
   directory (`useTranslation('start')`), `app` for `apps/web/src/app/`, `shell` for

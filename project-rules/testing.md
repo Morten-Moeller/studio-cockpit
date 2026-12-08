@@ -44,6 +44,7 @@ a container) and T3.5 (no command line command for test data).
 | `packages/mock-api/src/<feature>/` | `packages/mock-api/src/<feature>/*.test.ts` | `apps/web/e2e/<feature>.spec.ts` |
 | `packages/mock-api/src/db/`, `packages/mock-api/src/platform/`, `packages/mock-api/src/seed/`, `packages/mock-api/src/index.ts`, `packages/mock-api/src/browser.ts` | `packages/mock-api/src/**/*.test.ts` | `apps/web/e2e/*.spec.ts` |
 | `apps/web/src/features/<feature>/` | `apps/web/src/features/<feature>/*.test.tsx` | `apps/web/e2e/<feature>.spec.ts` |
+| `apps/web/src/features/widgets/<widget>/` | `apps/web/src/features/widgets/<widget>/*.test.tsx` | `apps/web/e2e/dashboard.spec.ts` |
 | `apps/web/src/app/`, `apps/web/src/api/`, `apps/web/src/i18n/`, `apps/web/src/shell/`, `apps/web/src/styles/`, `apps/web/src/ui/`, `apps/web/src/main.tsx` | `apps/web/src/**/*.test.tsx` | `apps/web/e2e/*.spec.ts` |
 
 ## End-to-end
@@ -67,6 +68,14 @@ a container) and T3.5 (no command line command for test data).
   writes the E2E setup with `context.addInitScript` and a new `id` per test; `startDemo()`
   applies it before the worker starts and once per `id`, so a reload keeps the data. Without an
   option the simulator has the defaults and a new context starts with `example-data`.
+
+- Drag and drop (Spec 0008): with the mouse through `page.mouse` (`down`, `move` with `steps`,
+  `up`); with touch through `page.context().newCDPSession(page)` and `Input.dispatchTouchEvent`
+  (`touchStart`, several `touchMove`, `touchEnd`), which Chromium turns into pointer events of the
+  type `touch`; with the keyboard through `page.keyboard`. After the key that picks up an item, the
+  test waits for `aria-pressed="true"` on the handle and one task of the page, so the keyboard
+  sensor of dnd-kit listens before the next key. A test reads an order through the `data-testid`
+  of the cards in DOM order.
 
 ## Test data
 

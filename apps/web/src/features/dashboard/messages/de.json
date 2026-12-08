@@ -1,0 +1,51 @@
+{
+  "title": "Dashboard",
+  "loading": "Dashboard wird geladen …",
+  "error": {
+    "title": "Dashboard nicht verfügbar",
+    "text": "Das Dashboard-Layout konnte nicht geladen werden."
+  },
+  "empty": {
+    "title": "Keine Widgets",
+    "text": "Das Dashboard ist leer. Fügen Sie ein Widget hinzu."
+  },
+  "navigation": {
+    "label": "Dashboard"
+  },
+  "widget": {
+    "upcomingOrders": "Nächste Aufträge",
+    "thisWeek": "Diese Woche",
+    "notes": "Notizen",
+    "networkSimulator": "Netzwerk-Simulator"
+  },
+  "placeholder": "Dieses Widget folgt bald.",
+  "widgetLoading": "{{title}} wird geladen …",
+  "widgetError": {
+    "title": "{{title}} nicht verfügbar",
+    "text": "Dieses Widget konnte nicht angezeigt werden."
+  },
+  "move": {
+    "label": "{{title}} verschieben",
+    "roleDescription": "verschiebbar"
+  },
+  "remove": {
+    "text": "Entfernen",
+    "label": "{{title}} entfernen"
+  },
+  "removed": "{{title}} wurde entfernt.",
+  "saveFailed": "Das Layout wurde nicht gespeichert.",
+  "add": {
+    "trigger": "Widget hinzufügen",
+    "title": "Widget hinzufügen",
+    "description": "Wählen Sie ein Widget, das noch nicht im Dashboard ist.",
+    "none": "Alle Widgets sind schon im Dashboard."
+  },
+  "drag": {
+    "instructions": "Leertaste oder Eingabetaste nimmt das Widget auf. Pfeiltasten verschieben es um eine Position. Leertaste oder Eingabetaste legt es ab, Escape bricht ab.",
+    "start": "{{title}} aufgenommen, Position {{position}} von {{total}}.",
+    "over": "{{title}} verschoben, Position {{position}} von {{total}}.",
+    "outside": "{{title}} ist über keiner Position.",
+    "end": "{{title}} auf Position {{position}} von {{total}} abgelegt.",
+    "cancel": "Verschieben abgebrochen. {{title}} bleibt auf Position {{position}} von {{total}}."
+  }
+}

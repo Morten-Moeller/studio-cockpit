@@ -1,0 +1,51 @@
+{
+  "title": "Dashboard",
+  "loading": "Loading the dashboard …",
+  "error": {
+    "title": "Dashboard not available",
+    "text": "The dashboard layout could not be loaded."
+  },
+  "empty": {
+    "title": "No widgets",
+    "text": "The dashboard is empty. Add a widget."
+  },
+  "navigation": {
+    "label": "Dashboard"
+  },
+  "widget": {
+    "upcomingOrders": "Upcoming orders",
+    "thisWeek": "This week",
+    "notes": "Notes",
+    "networkSimulator": "Network simulator"
+  },
+  "placeholder": "This widget follows soon.",
+  "widgetLoading": "Loading {{title}} …",
+  "widgetError": {
+    "title": "{{title}} not available",
+    "text": "This widget could not be shown."
+  },
+  "move": {
+    "label": "Move {{title}}",
+    "roleDescription": "movable"
+  },
+  "remove": {
+    "text": "Remove",
+    "label": "Remove {{title}}"
+  },
+  "removed": "{{title}} was removed.",
+  "saveFailed": "The layout was not saved.",
+  "add": {
+    "trigger": "Add widget",
+    "title": "Add widget",
+    "description": "Select a widget that is not on the dashboard yet.",
+    "none": "Every widget is on the dashboard already."
+  },
+  "drag": {
+    "instructions": "Space or Enter picks up the widget. The arrow keys move it by one position. Space or Enter drops it, Escape cancels.",
+    "start": "{{title}} picked up, position {{position}} of {{total}}.",
+    "over": "{{title}} moved, position {{position}} of {{total}}.",
+    "outside": "{{title}} is over no position.",
+    "end": "{{title}} dropped at position {{position}} of {{total}}.",
+    "cancel": "Move cancelled. {{title}} stays at position {{position}} of {{total}}."
+  }
+}

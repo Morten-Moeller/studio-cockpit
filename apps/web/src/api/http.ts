@@ -21,6 +21,12 @@ async function readErrorCode(response: Response): Promise<string> {
   return problem.success ? problem.data.errorCode : UNKNOWN_ERROR_CODE;
 }
 
+async function throwOnError(response: Response): Promise<void> {
+  if (!response.ok) {
+    throw new ApiError(response.status, await readErrorCode(response));
+  }
+}
+
 export async function getJson<Schema extends z.ZodType>(
   path: string,
   schema: Schema,
@@ -30,8 +36,30 @@ export async function getJson<Schema extends z.ZodType>(
     headers: { Accept: 'application/json' },
     ...(signal === undefined ? {} : { signal }),
   });
-  if (!response.ok) {
-    throw new ApiError(response.status, await readErrorCode(response));
-  }
+  await throwOnError(response);
   return schema.parse(await response.json());
+}
+
+export type WriteMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export interface SendJsonOptions {
+  method: WriteMethod;
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+export async function sendJson(
+  path: string,
+  { method, body, signal }: SendJsonOptions,
+): Promise<void> {
+  const response = await fetch(path, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    ...(signal === undefined ? {} : { signal }),
+  });
+  await throwOnError(response);
 }
