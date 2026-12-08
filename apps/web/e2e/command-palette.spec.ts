@@ -221,9 +221,17 @@ test('sizes the palette controls for the pointer of the device', async ({ page }
   const items = await page.getByTestId('ui-command-item').filter({ visible: true }).all();
   expect(items.length).toBeGreaterThan(0);
   for (const item of items) {
-    const box = await item.boundingBox();
-    expect(box?.width ?? 0).toBeGreaterThanOrEqual(minimum);
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(minimum);
+    const size = await item.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        width: element.clientWidth,
+        minHeight: parseFloat(style.minHeight),
+        height: element.clientHeight,
+      };
+    });
+    expect(size.width).toBeGreaterThanOrEqual(minimum);
+    expect(size.minHeight).toBeGreaterThanOrEqual(minimum);
+    expect(size.height).toBeGreaterThanOrEqual(minimum);
   }
   await noHorizontalScroll(page);
 });
