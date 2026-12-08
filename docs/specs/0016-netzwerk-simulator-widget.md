@@ -1,14 +1,14 @@
 ---
 id: "0016"
 title: Widget „Netzwerk-Simulator“
-status: Review
+status: done
 risk: medium
 adrs: ["0012"]
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#13"
+note: alle Kriterien erfüllt (A2: Optionstext nach formatNumber „1.500 ms“)
 ---
 
 # Widget „Netzwerk-Simulator“
