@@ -105,9 +105,10 @@ Option A: `scripts/check-bundle-budget.ts` in `make typecheck`, gzip Stufe 9, in
 JavaScript höchstens 230 KiB, Mock-API-Chunk höchstens 210 KiB (Ist 206,9 und 189,1 KiB, etwa
 10 % Reserve); jeder dynamische Einstieg muss außerhalb des initialen JavaScripts liegen. Die
 Web Vitals nach Option A in `.github/workflows/performance.yml` (Job `performance (web-vitals)`),
-Median aus fünf kalten Läufen; das Messprofil der Grenze und die Aufnahme ins Ruleset entscheidet
-die Person mit der Freigabe der Spec (Empfehlung: Profil „Gate“ blockiert den Job,
-„Langsames 4G“ nur Bericht; Ruleset nach zehn grünen Läufen auf `main`).
+Median aus fünf kalten Läufen. Mit der Freigabe der Spec (Morten Möller, 2026-12-08): Das Profil
+„Gate“ lässt den Job bei überschrittener Grenze scheitern, „Langsames 4G“ steht nur im Bericht;
+`performance (web-vitals)` ist kein Pflicht-Check, die Person nimmt ihn nach zehn grünen Läufen
+auf `main` in `harness/github/ruleset.json` auf.
 
 ## Folgen
 
