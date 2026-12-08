@@ -1,0 +1,28 @@
+{
+  "range": "{{start}} – {{end}}",
+  "days": {
+    "label": "Tage der Woche"
+  },
+  "day": {
+    "empty": "Keine Aufträge"
+  },
+  "weekday": {
+    "monday": "Mo",
+    "tuesday": "Di",
+    "wednesday": "Mi",
+    "thursday": "Do",
+    "friday": "Fr",
+    "saturday": "Sa",
+    "sunday": "So"
+  },
+  "all": "In der Liste öffnen",
+  "loading": "Aufträge der Woche werden geladen …",
+  "empty": {
+    "title": "Keine Aufträge in dieser Woche",
+    "text": "Shootings der laufenden Woche erscheinen hier."
+  },
+  "error": {
+    "title": "Aufträge der Woche nicht geladen",
+    "text": "Die Aufträge dieser Woche konnten nicht geladen werden."
+  }
+}

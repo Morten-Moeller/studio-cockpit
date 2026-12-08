@@ -1,5 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import { formatCurrency, formatDate, formatDateTime, formatNumber } from './format.ts';
+import { renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatTime,
+  useFormat,
+} from './format.ts';
+import { createI18n } from './i18n.ts';
 
 const SPACE = /\s/g;
 
@@ -77,6 +88,39 @@ describe('format', () => {
       expect(normalize(actual)).toBe(expected);
     },
   );
+
+  describe('in the time zone Europe/Berlin', () => {
+    const originalTimeZone = process.env.TZ;
+
+    beforeAll(() => {
+      process.env.TZ = 'Europe/Berlin';
+    });
+
+    afterAll(() => {
+      if (originalTimeZone === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = originalTimeZone;
+      }
+    });
+
+    it.each([
+      { language: 'de', expected: '10:05' },
+      { language: 'en', expected: '10:05 AM' },
+    ])('formats a time without seconds ($language)', ({ language, expected }) => {
+      expect(normalize(formatTime('2026-06-17T08:05:00Z', language))).toBe(expected);
+    });
+
+    it('offers formatTime in useFormat', async () => {
+      const i18n = await createI18n('en');
+      const wrapper = ({ children }: { children: ReactNode }) =>
+        createElement(I18nextProvider, { i18n }, children);
+
+      const { result } = renderHook(() => useFormat(), { wrapper });
+
+      expect(normalize(result.current.formatTime('2026-06-17T08:05:00Z'))).toBe('10:05 AM');
+    });
+  });
 
   it('accepts a date as an RFC 3339 string', () => {
     const value = '2026-12-08T12:00:00Z';

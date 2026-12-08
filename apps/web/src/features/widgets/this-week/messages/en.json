@@ -1,0 +1,28 @@
+{
+  "range": "{{start}} – {{end}}",
+  "days": {
+    "label": "Days of the week"
+  },
+  "day": {
+    "empty": "No orders"
+  },
+  "weekday": {
+    "monday": "Mon",
+    "tuesday": "Tue",
+    "wednesday": "Wed",
+    "thursday": "Thu",
+    "friday": "Fri",
+    "saturday": "Sat",
+    "sunday": "Sun"
+  },
+  "all": "Open in the list",
+  "loading": "Loading the orders of the week …",
+  "empty": {
+    "title": "No orders this week",
+    "text": "Shoots of the current week appear here."
+  },
+  "error": {
+    "title": "Orders of the week not loaded",
+    "text": "The orders of this week could not be loaded."
+  }
+}
