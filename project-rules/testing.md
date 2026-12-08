@@ -1,5 +1,5 @@
 ---
-sources: [apps/web/playwright.config.ts, apps/web/e2e/fixtures.ts, packages/mock-api/src/seed/demo-state.ts, packages/mock-api/src/seed/builders.ts, apps/web/vite.config.ts, apps/web/src/test/setup.ts, scripts/free-port.ts, Makefile, package.json]
+sources: [apps/web/playwright.config.ts, apps/web/e2e/fixtures.ts, packages/mock-api/src/seed/demo-state.ts, packages/mock-api/src/seed/builders.ts, apps/web/vite.config.ts, apps/web/src/test/setup.ts, scripts/free-port.ts, Makefile, package.json, scripts/check-bundle-budget.ts, apps/web/e2e/performance/playwright.config.ts, apps/web/e2e/performance/web-vitals.perf.ts, .github/workflows/performance.yml]
 ---
 
 # Testing rules
@@ -14,6 +14,7 @@ a container) and T3.5 (no command line command for test data).
 | unit | Vitest 5 | `make test` | pure calculations and scripts, table-driven |
 | integration | Vitest 5 with MSW `setupServer` and `fake-indexeddb` | `make test` | a handler through `fetch`; a component as a user operates it (Testing Library, jsdom) against the handlers of the mock API |
 | end-to-end | Playwright 1.65, Chromium | `make e2e`, in CI as `gates (e2e)` (`e2e_in_ci: true`) | user flows in the browser against the production build with the real IndexedDB |
+| performance | Playwright 1.65, Chromium, `PerformanceObserver`, CDP | `make perf`, in CI as `performance (web-vitals)` (`.github/workflows/performance.yml`, not in the ruleset) | Core Web Vitals (LCP, INP, CLS) of the production build, ADR 0013 |
 
 ## Additions
 
@@ -22,6 +23,16 @@ a container) and T3.5 (no command line command for test data).
   `apps/web/e2e/widget-<widget>.spec.ts`.
 - `apps/web/src/test/setup.ts` starts the mock API server for every test file and gives every
   test an empty database. A request without a handler fails the test.
+- `apps/web/src/test/setup.ts` sets `globalThis.File` to `File` from `node:buffer` and
+  `globalThis.FormData` to the constructor that `new Response(new URLSearchParams()).formData()`
+  returns (`FormData` of Node). Reason: `fetch` in Node does not take the `File` and `FormData`
+  objects of jsdom as a multipart body; with the classes of Node, `sendForm` sends a real
+  `multipart/form-data` that the handlers of the mock API read (Spec 0011). A test therefore
+  builds `File` and `FormData` without an import, with the global classes.
+- Bundle budget: `make typecheck` runs `scripts/check-bundle-budget.ts` after the production
+  build (budgets in `project-rules/frontend.md`, ADR 0013); it fails above a budget.
+- Gate change: a higher budget or a softer limit of `make perf` is a gate change with a line
+  `Gate-Änderung:` in the pull request.
 - A component test renders with its own `QueryClient` (`retry: false`) and its own i18n instance
   (`createI18n('de')`).
 - A test replaces a handler with `server.use(...)` only to produce an error response. It does not
@@ -51,6 +62,7 @@ a container) and T3.5 (no command line command for test data).
 | `packages/mock-api/src/db/`, `packages/mock-api/src/platform/`, `packages/mock-api/src/seed/`, `packages/mock-api/src/index.ts`, `packages/mock-api/src/browser.ts` | `packages/mock-api/src/**/*.test.ts` | `apps/web/e2e/*.spec.ts` |
 | `apps/web/src/features/<feature>/` | `apps/web/src/features/<feature>/*.test.tsx` | `apps/web/e2e/<feature>.spec.ts` |
 | `apps/web/src/features/widgets/<widget>/` | `apps/web/src/features/widgets/<widget>/*.test.ts*` | `apps/web/e2e/widget-<widget>.spec.ts`, `apps/web/e2e/dashboard.spec.ts` |
+| `apps/web/e2e/performance/` | none | `make perf` (`*.perf.ts`) |
 | `apps/web/src/app/`, `apps/web/src/api/`, `apps/web/src/i18n/`, `apps/web/src/shell/`, `apps/web/src/styles/`, `apps/web/src/ui/`, `apps/web/src/main.tsx` | `apps/web/src/**/*.test.tsx` | `apps/web/e2e/*.spec.ts` |
 
 ## End-to-end
@@ -82,6 +94,22 @@ a container) and T3.5 (no command line command for test data).
   test waits for `aria-pressed="true"` on the handle and one task of the page, so the keyboard
   sensor of dnd-kit listens before the next key. A test reads an order through the `data-testid`
   of the cards in DOM order.
+
+## Performance
+
+- Start: `make perf` builds the application, takes a free port and runs
+  `apps/web/e2e/performance/playwright.config.ts` (`testMatch: '*.perf.ts'`, one worker,
+  `retries: 0`). `make e2e` does not run these files.
+- Pages: `/`, `/dashboard`, `/auftraege`, each with one tap (`/` and `/dashboard`: the
+  `shell-nav-link` "Aufträge"; `/auftraege`: the first `orders-row-link`). Every run is a cold run
+  in a new browser context with `demoState: 'example-data'` and the network simulator
+  `{ latencyMs: 0, errorRatePercent: 0, offline: false }`. No fixed pause.
+- Measurement profiles: 390 × 844, `isMobile`, `hasTouch`, `deviceScaleFactor` 3, CPU 4× through
+  CDP. "Gate": 9 Mbit/s down, 1.5 Mbit/s up, 40 ms, five runs. "Langsames 4G": 1.6 / 0.75 Mbit/s,
+  150 ms, three runs.
+- Limits: the median of a page in the profile "Gate" fails the run at LCP ≥ 2500 ms, INP ≥ 200 ms
+  or CLS ≥ 0.1. "Langsames 4G" is report only. The table goes to stdout and, in CI, to the job
+  summary.
 
 ## Test data
 

@@ -1,7 +1,7 @@
 ---
 id: "0013"
 title: Performance
-status: approved
+status: Review
 risk: high
 adrs: ["0013"]
 owner: Morten Möller

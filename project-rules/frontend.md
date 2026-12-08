@@ -1,5 +1,5 @@
 ---
-sources: [apps/web/package.json, apps/web/vite.config.ts, apps/web/src/main.tsx, apps/web/src/app/router.tsx, apps/web/src/i18n/i18n.ts, apps/web/src/api/http.ts, apps/web/src/shell/AppShell.tsx, apps/web/src/shell/navigation.ts, apps/web/src/shell/colorScheme.ts, apps/web/src/i18n/format.ts, apps/web/src/styles/tokens.css, eslint.config.js, tsconfig.base.json, scripts/check-messages.ts]
+sources: [apps/web/package.json, apps/web/vite.config.ts, apps/web/src/main.tsx, apps/web/src/app/router.tsx, apps/web/src/i18n/i18n.ts, apps/web/src/api/http.ts, apps/web/src/shell/AppShell.tsx, apps/web/src/shell/navigation.ts, apps/web/src/shell/colorScheme.ts, apps/web/src/i18n/format.ts, apps/web/src/styles/tokens.css, eslint.config.js, tsconfig.base.json, scripts/check-messages.ts, scripts/check-bundle-budget.ts]
 ---
 
 # Frontend rules
@@ -24,6 +24,10 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - A route is a file `route.tsx` in the feature directory that exports `route: RouteObject`.
   `apps/web/src/app/router.tsx` collects these files with `import.meta.glob`. No central file
   names a feature (geprüft: `apps/web/src/app/router.test.tsx`).
+- Lazy routes (ADR 0013): `route.tsx` loads its screens only through `lazy` of the route object
+  (`lazy: { Component }`), never through `element`, `Component` or a static import of a
+  `*Screen.tsx`; `navigation` imports only the icon. One route chunk per screen (geprüft:
+  `apps/web/src/app/router.test.tsx`).
 - `apps/web/src/app/` has the router and the screen "Seite nicht gefunden". `apps/web/src/api/`
   has the HTTP client, `id.ts` with `createId(now, random)` (a UUIDv7 for every id that the
   client creates, Spec 0010) and `demoContext.tsx` (ADR 0012): `DemoProvider` and `useDemo()` for the
@@ -170,4 +174,9 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - `make typecheck` runs `tsc --noEmit` for `scripts/` and every package, then the production
   build. `make lint` runs ESLint, Prettier (`--check`) and `scripts/check-messages.ts`.
   `make format` runs Prettier with `--write`.
-- Bundle budget: Spec 0013.
+- Bundle budget (ADR 0013): `make typecheck` runs `scripts/check-bundle-budget.ts` after the
+  production build. Budgets after gzip level 9: initial JavaScript (the entry of `index.html` and
+  every static import) at most 230 KiB, mock API chunk (the dynamic import of
+  `packages/mock-api/src/browser.ts` without the initial JavaScript) at most 210 KiB. Every
+  dynamic entry (screens, widgets, mock API) lies outside the initial JavaScript. A higher budget
+  is a gate change (`project-rules/testing.md`).
