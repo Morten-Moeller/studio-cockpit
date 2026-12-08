@@ -1,0 +1,138 @@
+{
+  "navigation": {
+    "label": "Briefing"
+  },
+  "list": {
+    "title": "Briefing",
+    "new": "New briefing",
+    "newFailed": "The draft was not created.",
+    "loading": "Loading drafts …",
+    "errorTitle": "Drafts not loaded",
+    "errorText": "The drafts could not be loaded.",
+    "emptyTitle": "No drafts yet",
+    "emptyText": "“New briefing” creates a draft.",
+    "more": "There are {{formattedCount}} drafts; the list shows the newest {{formattedShown}}.",
+    "untitled": "Untitled",
+    "noShootType": "Shoot type open",
+    "step": "Step {{step}} of {{total}}",
+    "updated": "Changed: {{time}}",
+    "continue": "Continue",
+    "continueLabel": "Continue draft: {{title}}",
+    "remove": "Remove",
+    "removeLabel": "Remove draft: {{title}}",
+    "removed": "Draft removed.",
+    "removeFailed": "The draft was not removed.",
+    "restoreFailed": "The draft was not restored."
+  },
+  "shootType": {
+    "PORTRAIT": "Portrait",
+    "WEDDING": "Wedding",
+    "EVENT": "Event",
+    "PRODUCT": "Product",
+    "REAL_ESTATE": "Real estate"
+  },
+  "step": {
+    "shootType": "Shoot type",
+    "customer": "Customer",
+    "schedule": "Date and place",
+    "details": "Details",
+    "review": "Review"
+  },
+  "stepper": {
+    "label": "Steps of the briefing",
+    "compact": "Step {{step}} of {{total}}: {{name}}"
+  },
+  "form": {
+    "loading": "Loading draft …",
+    "errorTitle": "Draft not loaded",
+    "errorText": "The draft could not be loaded.",
+    "notFoundTitle": "Draft not found",
+    "notFoundText": "This draft does not exist.",
+    "gone": "This draft was submitted or removed.",
+    "backToList": "To the list of drafts",
+    "next": "Next",
+    "back": "Back",
+    "submit": "Submit briefing",
+    "submitted": "Order created.",
+    "submitFailed": "The briefing was not submitted."
+  },
+  "save": {
+    "saved": "Saved",
+    "saving": "Saving …",
+    "failed": "Not saved",
+    "retry": "Try again"
+  },
+  "conflict": {
+    "text": "This draft was changed in another tab.",
+    "load": "Load other version",
+    "keep": "Keep my version"
+  },
+  "leave": {
+    "title": "Changes are not saved",
+    "description": "If you leave the page, the unsaved changes are lost.",
+    "stay": "Stay",
+    "confirm": "Leave anyway"
+  },
+  "summary": {
+    "title_one": "Please check {{count}} entry",
+    "title_other": "Please check {{count}} entries",
+    "item": "{{label}}: {{message}}"
+  },
+  "error": {
+    "required": "Please fill in.",
+    "choose": "Please choose.",
+    "tooLong": "At most {{max}} characters.",
+    "tooSmall": "At least {{min}}.",
+    "tooLarge": "At most {{max}}.",
+    "minutesTooSmall": "At least {{min}} minutes.",
+    "minutesTooLarge": "At most {{max}} minutes.",
+    "amountTooLarge": "At most {{max}}.",
+    "number": "Please enter a whole number.",
+    "amount": "Please enter an amount like 250 or 250.50.",
+    "email": "Please enter a valid email address.",
+    "dateTime": "Please enter date and time.",
+    "customerMissing": "This customer no longer exists.",
+    "invalidFormat": "Please use the correct format.",
+    "invalidValue": "Please check this entry."
+  },
+  "field": {
+    "shootType": "Shoot type",
+    "customerKind": "Customer",
+    "customerKindExisting": "Existing customer",
+    "customerKindNew": "New customer",
+    "customerId": "Choose customer",
+    "customerName": "Name",
+    "customerEmail": "Email",
+    "customerPhone": "Phone",
+    "title": "Title",
+    "shootAt": "Date",
+    "durationMinutes": "Duration",
+    "durationDescription": "In minutes, at least 15.",
+    "location": "Place",
+    "personCount": "Persons",
+    "guestCount": "Guests",
+    "eventName": "Name of the event",
+    "attendeeCount": "Attendees",
+    "productCount": "Products",
+    "roomCount": "Rooms",
+    "fee": "Fee",
+    "feeDescription": "In euros, for example 250 or 250.50.",
+    "notes": "Note",
+    "optional": "Optional."
+  },
+  "customer": {
+    "search": "Search customers",
+    "searchDescription": "Name or email address.",
+    "loading": "Loading customers …",
+    "error": "The customers could not be loaded.",
+    "empty": "No customer found.",
+    "selected": "Selected: {{name}}"
+  },
+  "review": {
+    "edit": "Change",
+    "editLabel": "Change {{section}}",
+    "empty": "–",
+    "minutes_one": "{{formattedCount}} minute",
+    "minutes_other": "{{formattedCount}} minutes"
+  }
+}

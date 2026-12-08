@@ -1,0 +1,138 @@
+{
+  "navigation": {
+    "label": "Briefing"
+  },
+  "list": {
+    "title": "Briefing",
+    "new": "Neues Briefing",
+    "newFailed": "Der Entwurf wurde nicht angelegt.",
+    "loading": "Entwürfe werden geladen …",
+    "errorTitle": "Entwürfe nicht geladen",
+    "errorText": "Die Entwürfe konnten nicht geladen werden.",
+    "emptyTitle": "Noch keine Entwürfe",
+    "emptyText": "„Neues Briefing“ legt einen Entwurf an.",
+    "more": "Es gibt {{formattedCount}} Entwürfe; die Liste zeigt die neuesten {{formattedShown}}.",
+    "untitled": "Ohne Titel",
+    "noShootType": "Shooting-Art offen",
+    "step": "Schritt {{step}} von {{total}}",
+    "updated": "Geändert: {{time}}",
+    "continue": "Fortsetzen",
+    "continueLabel": "Entwurf fortsetzen: {{title}}",
+    "remove": "Entfernen",
+    "removeLabel": "Entwurf entfernen: {{title}}",
+    "removed": "Entwurf entfernt.",
+    "removeFailed": "Der Entwurf wurde nicht entfernt.",
+    "restoreFailed": "Der Entwurf wurde nicht wiederhergestellt."
+  },
+  "shootType": {
+    "PORTRAIT": "Porträt",
+    "WEDDING": "Hochzeit",
+    "EVENT": "Event",
+    "PRODUCT": "Produkt",
+    "REAL_ESTATE": "Immobilie"
+  },
+  "step": {
+    "shootType": "Shooting-Art",
+    "customer": "Kunde",
+    "schedule": "Termin und Ort",
+    "details": "Details",
+    "review": "Prüfen"
+  },
+  "stepper": {
+    "label": "Schritte des Briefings",
+    "compact": "Schritt {{step}} von {{total}}: {{name}}"
+  },
+  "form": {
+    "loading": "Entwurf wird geladen …",
+    "errorTitle": "Entwurf nicht geladen",
+    "errorText": "Der Entwurf konnte nicht geladen werden.",
+    "notFoundTitle": "Entwurf nicht gefunden",
+    "notFoundText": "Diesen Entwurf gibt es nicht.",
+    "gone": "Dieser Entwurf wurde abgeschickt oder entfernt.",
+    "backToList": "Zur Liste der Entwürfe",
+    "next": "Weiter",
+    "back": "Zurück",
+    "submit": "Briefing absenden",
+    "submitted": "Auftrag angelegt.",
+    "submitFailed": "Das Briefing wurde nicht abgeschickt."
+  },
+  "save": {
+    "saved": "Gespeichert",
+    "saving": "Wird gespeichert …",
+    "failed": "Nicht gespeichert",
+    "retry": "Erneut versuchen"
+  },
+  "conflict": {
+    "text": "Dieser Entwurf wurde in einem anderen Tab geändert.",
+    "load": "Andere Version laden",
+    "keep": "Meine Version behalten"
+  },
+  "leave": {
+    "title": "Änderungen sind nicht gespeichert",
+    "description": "Wenn Sie die Seite verlassen, gehen die nicht gespeicherten Änderungen verloren.",
+    "stay": "Bleiben",
+    "confirm": "Trotzdem verlassen"
+  },
+  "summary": {
+    "title_one": "Bitte prüfen Sie {{count}} Angabe",
+    "title_other": "Bitte prüfen Sie {{count}} Angaben",
+    "item": "{{label}}: {{message}}"
+  },
+  "error": {
+    "required": "Bitte ausfüllen.",
+    "choose": "Bitte auswählen.",
+    "tooLong": "Höchstens {{max}} Zeichen.",
+    "tooSmall": "Mindestens {{min}}.",
+    "tooLarge": "Höchstens {{max}}.",
+    "minutesTooSmall": "Mindestens {{min}} Minuten.",
+    "minutesTooLarge": "Höchstens {{max}} Minuten.",
+    "amountTooLarge": "Höchstens {{max}}.",
+    "number": "Bitte eine ganze Zahl eingeben.",
+    "amount": "Bitte einen Betrag wie 250 oder 250,50 eingeben.",
+    "email": "Bitte eine gültige E-Mail-Adresse eingeben.",
+    "dateTime": "Bitte Datum und Uhrzeit angeben.",
+    "customerMissing": "Diesen Kunden gibt es nicht mehr.",
+    "invalidFormat": "Bitte im richtigen Format eingeben.",
+    "invalidValue": "Bitte prüfen Sie diese Angabe."
+  },
+  "field": {
+    "shootType": "Shooting-Art",
+    "customerKind": "Kunde",
+    "customerKindExisting": "Bestehender Kunde",
+    "customerKindNew": "Neuer Kunde",
+    "customerId": "Kunde auswählen",
+    "customerName": "Name",
+    "customerEmail": "E-Mail",
+    "customerPhone": "Telefon",
+    "title": "Titel",
+    "shootAt": "Termin",
+    "durationMinutes": "Dauer",
+    "durationDescription": "In Minuten, mindestens 15.",
+    "location": "Ort",
+    "personCount": "Personen",
+    "guestCount": "Gäste",
+    "eventName": "Name des Events",
+    "attendeeCount": "Teilnehmende",
+    "productCount": "Produkte",
+    "roomCount": "Räume",
+    "fee": "Honorar",
+    "feeDescription": "In Euro, zum Beispiel 250 oder 250,50.",
+    "notes": "Notiz",
+    "optional": "Optional."
+  },
+  "customer": {
+    "search": "Kunden suchen",
+    "searchDescription": "Name oder E-Mail-Adresse.",
+    "loading": "Kunden werden geladen …",
+    "error": "Die Kunden konnten nicht geladen werden.",
+    "empty": "Kein Kunde gefunden.",
+    "selected": "Ausgewählt: {{name}}"
+  },
+  "review": {
+    "edit": "Ändern",
+    "editLabel": "{{section}} ändern",
+    "empty": "–",
+    "minutes_one": "{{formattedCount}} Minute",
+    "minutes_other": "{{formattedCount}} Minuten"
+  }
+}

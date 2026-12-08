@@ -1,7 +1,7 @@
 ---
 id: "0007"
 title: Briefing-Formular
-status: approved
+status: Review
 risk: medium
 adrs: []
 owner: Morten Möller
@@ -147,7 +147,7 @@ Technische Begriffe:
 | A6 | Absenden antwortet 400 `VALIDATION_FAILED` mit `invalidParams` und schreibt nichts (Entwurf, Kunden und Aufträge unverändert) bei: leerem Entwurf (`shootType`, `REQUIRED`), `WEDDING` ohne `guestCount` (`guestCount`, `REQUIRED`), `EVENT` mit `attendeeCount` 0 (`attendeeCount`, `TOO_SMALL`), neuem Kunden ohne Namen (`customer.name`, `REQUIRED`), `durationMinutes` 10 (`durationMinutes`, `TOO_SMALL`), Bestandskunde mit unbekannter Id (`customer.customerId`, `INVALID_VALUE`). Leere `customer.email` und `notes` im Entwurf gelten als nicht angegeben. Unbekannte UUIDv7 und `abc` antworten 404. | Test |
 | A7 | `POST /api/customers` mit `{ "name": "  Ada Beispiel ", "email": "ada@example.com" }` antwortet 201 `{ id }` (UUIDv7); `GET /api/customers/{id}` liefert Name „Ada Beispiel“, `createdAt` gleich `updatedAt`. 400 mit `invalidParams` und unverändertem Store bei: kein JSON (`$`, `REQUIRED`), `{}` (`name`, `REQUIRED`), Name nur aus Leerzeichen (`TOO_SHORT`), 121 Zeichen (`TOO_LONG`), `email` `x` (`email`, `INVALID_FORMAT`), unbekanntem Feld (`INVALID_VALUE`). | Test |
 | A8 | Jeder Resolver in `packages/mock-api/src/briefing/handlers.ts` und `customers/handlers.ts` ist mit `withProblemDetails` umhüllt und prüft Pfad, Query und Körper mit `safeParse(…, { reportInput: true })` vor dem ersten Datenbankzugriff; die Handler sind über `import.meta.glob` registriert (vorhandener Test der Registrierung). Kein Modul außer `customers/` schreibt in den Store `customers`, keins außer `orders/` in `orders` (Offene Frage 1). | Aufruf (`grep`), Test |
-| A9 | Bildschirm `/briefing` in allen fünf Geräteprojekten: Die Navigation zeigt den Eintrag „Briefing“ (Englisch „Briefing“) mit Symbol direkt nach „Aufträge“, aktiv auf `/briefing` und `/briefing/<id>`. Mit `example-data` zeigt die Seite `briefing-list-empty` („Noch keine Entwürfe“) und `briefing-new`. | Browser (End-to-End, `/verify`) |
+| A9 | Bildschirm `/briefing` in allen fünf Geräteprojekten: Die Navigation zeigt den Eintrag „Briefing“ (Englisch „Briefing“) mit Symbol direkt nach „Aufträge“, aktiv auf `/briefing` (Offene Frage 4). Mit `example-data` zeigt die Seite `briefing-list-empty` („Noch keine Entwürfe“) und `briefing-new`. | Browser (End-to-End, `/verify`) |
 | A10 | Liste in allen fünf Geräteprojekten: `briefing-new` öffnet `/briefing/<UUIDv7>` mit Schritt 1. Nach Eingabe eines Titels und Rückkehr über die Navigation zeigt `briefing-list` ein `briefing-draft-item` mit `data-draft-id`, Titel, Shooting-Art, „Schritt 3 von 5“ und Zeit der letzten Änderung; ohne Titel „Ohne Titel“. `briefing-draft-continue` öffnet den Entwurf im gespeicherten Schritt. `briefing-draft-remove` (Name „Entwurf entfernen: <Titel>“) nimmt ihn ohne Dialog aus der Liste, zeigt „Entwurf entfernt.“ mit `ui-toast-undo`; „Rückgängig“ zeigt ihn wieder, auch nach Neuladen. | Browser (End-to-End, `/verify`) |
 | A11 | Schritte in allen fünf Geräteprojekten: `briefing-stepper` zeigt fünf `briefing-step` mit `aria-current="step"` am aktuellen; unter 600 px Breite stattdessen `briefing-step-compact` „Schritt 2 von 5: Kunde“. `briefing-next` und `briefing-back` wechseln den Schritt, ein `briefing-step` eines besuchten Schritts springt dorthin; nach jedem Wechsel liegt der Fokus auf `briefing-step-heading`. Schritt 1 hat kein `briefing-back`, Schritt 5 statt `briefing-next` `briefing-submit`. | Browser (End-to-End, `/verify`) |
 | A12 | Bedingte Felder: Schritt „Details“ zeigt nur die Felder der gewählten Shooting-Art (`PORTRAIT` `briefing-field-personCount`, `WEDDING` `briefing-field-guestCount`, `EVENT` `briefing-field-eventName` und `briefing-field-attendeeCount`, `PRODUCT` `briefing-field-productCount`, `REAL_ESTATE` `briefing-field-roomCount`), dazu immer `briefing-field-fee-amountMinor` und `briefing-field-notes`. Ein Wechsel der Art und zurück zeigt den früheren Wert wieder. Schritt „Kunde“ zeigt bei „Bestehender Kunde“ `briefing-customer-search` und `briefing-customer-option`, bei „Neuer Kunde“ die Felder Name, E-Mail, Telefon. | Browser (End-to-End, alle fünf Projekte, eine Art je Projekt im Browser), Test (alle fünf Arten) |
@@ -155,7 +155,7 @@ Technische Begriffe:
 | A14 | Fehler des Servers: Antwortet das Absenden 400 mit `invalidParams` (`customer.name` `REQUIRED`, `fee` `REQUIRED`), springt das Formular in den Schritt des ersten Fehlers, zeigt die Fehler an `briefing-field-customer-name` und `briefing-field-fee-amountMinor` (Name ohne eigenes Feld gilt für das erste Feld mit diesem Präfix) und in der Fehlerübersicht mit Links, die auch Schritte wechseln; `$` erscheint nur in der Übersicht. Die Zuordnung von Code zu Text ist dieselbe wie bei der Prüfung im Browser. | Test |
 | A15 | Automatisches Speichern in allen fünf Geräteprojekten mit `network: { latencyMs: 1500 }`: Nach einer Eingabe zeigt `briefing-save-status` „Wird gespeichert …“, danach „Gespeichert“; schnelles Tippen von zehn Zeichen sendet ein `PUT`. Nach Neuladen zeigt `/briefing/<id>` denselben Schritt mit allen Werten (auch Termin, Honorar und Shooting-Art-Feld). | Browser (End-to-End, `/verify`) |
 | A16 | Reihenfolge und Revision: Mehrere Änderungen senden `PUT` nacheinander mit `revision` 1, 2, 3 (`scope`); ohne Unterschied zum gespeicherten Stand wird nichts gesendet; ein Wert, den `BriefingDraftValues` ablehnt (`personCount` 25), zeigt den Fehler sofort und fehlt im gesendeten `values`. | Test |
-| A17 | Fehler beim Speichern in allen fünf Geräteprojekten: Nach Fehlerquote 100 % über die Karte „Netzwerk-Simulator“ (Rückweg über „Zurück“ des Browsers) zeigt `briefing-save-status` nach einer Eingabe „Nicht gespeichert“ und `briefing-save-retry`; nach Fehlerquote 0 % speichert `briefing-save-retry`, Status „Gespeichert“, der Wert übersteht ein Neuladen. | Browser (End-to-End, `/verify`) |
+| A17 | Fehler beim Speichern in allen fünf Geräteprojekten: Nach Fehlerquote 100 % über die Karte „Netzwerk-Simulator“ (Rückweg über „Zurück“ des Browsers) zeigt `briefing-save-status` nach einer Eingabe „Nicht gespeichert“ und `briefing-save-retry`; `briefing-save-retry` sendet erneut und der Status bleibt „Nicht gespeichert“; nach Verlassen über den Dialog, Fehlerquote 0 % und Rückkehr speichert eine erneute Eingabe, Status „Gespeichert“, der Wert übersteht ein Neuladen (Offene Frage 5). | Browser (End-to-End, `/verify`) |
 | A18 | Zweiter Tab in allen fünf Geräteprojekten: Zwei Seiten desselben Kontexts öffnen denselben Entwurf; eine Änderung des Titels in der ersten Seite erscheint in der zweiten innerhalb von 3 s ohne Neuladen. Entfernt die erste Seite den Entwurf über die Liste, zeigt die zweite `briefing-gone` mit Link zur Liste. | Browser (End-to-End, `/verify`) |
 | A19 | Konflikt: Hat das Formular ungespeicherte Änderungen, während ein anderer Tab speichert, antwortet das nächste `PUT` 409; das Formular zeigt `briefing-conflict` („Dieser Entwurf wurde in einem anderen Tab geändert.“). `briefing-conflict-load` übernimmt Werte und Revision des Servers; `briefing-conflict-keep` sendet die eigenen Werte mit der Revision des Servers (204). Eine Nachricht des `BroadcastChannel` ohne lokale Änderungen übernimmt den neuen Stand ohne Hinweis. | Test |
 | A20 | Warnung beim Verlassen in allen fünf Geräteprojekten: Mit `network: { latencyMs: 1500 }` führt ein Klick auf „Aufträge“ direkt nach einer Eingabe ohne Dialog zur Liste der Aufträge, der Wert ist gespeichert. Nach gescheitertem Speichern (Fehlerquote 100 %) zeigt derselbe Klick `briefing-leave-dialog`; `briefing-leave-stay` bleibt im Formular mit dem Wert, `briefing-leave-confirm` verlässt es. In diesem Zustand löst das Schließen der Seite (`runBeforeUnload`) einen Dialog vom Typ `beforeunload` aus, im Zustand „Gespeichert“ nicht. | Browser (End-to-End, `/verify`) |
@@ -384,7 +384,7 @@ Tests:
 | A14 | `apps/web/src/features/briefing/BriefingForm.test.tsx`: maps invalid params of the server to fields and steps; `apps/web/src/features/briefing/briefingSteps.test.ts`: maps issue paths and codes like the mock api (Tabelle) |
 | A15 | `apps/web/e2e/briefing.spec.ts`: saves the draft after a pause and resumes it after a reload |
 | A16 | `apps/web/src/features/briefing/BriefingForm.test.tsx`: sends changes in order with rising revisions; sends nothing without a change; keeps rejected values out of the saved draft; `apps/web/src/features/briefing/formValues.test.ts`: converts raw values (Tabelle) |
-| A17 | `apps/web/e2e/briefing.spec.ts`: shows a failed save and saves again on retry |
+| A17 | `apps/web/e2e/briefing.spec.ts`: shows a failed save and saves again after the error rate is zero |
 | A18 | `apps/web/e2e/briefing.spec.ts`: updates the draft in a second tab; shows a removed draft as gone in a second tab |
 | A19 | `apps/web/src/features/briefing/BriefingForm.test.tsx`: shows the conflict notice after a stale save; loads the other version; keeps the own version; takes a broadcast update without local changes |
 | A20 | `apps/web/e2e/briefing.spec.ts`: leaves after a pending save without a dialog; asks before leaving after a failed save; warns before unload only with unsaved changes |
@@ -428,6 +428,17 @@ Contracts zu erzeugen: keine.
   steht für ein späteres Backend). Empfehlung: zwei Fassungen mit denselben Tabellenfällen; eine
   spätere Spec zieht `briefingCandidate` nach `packages/schema/src/briefing.ts` und eine Funktion
   mit Antwortkörper (`Created`, `invalidParams`) nach `apps/web/src/api/http.ts`. → Wie empfohlen. (Morten Möller, 2026-12-08)
+- [x] A9 aktiver Eintrag auf `/briefing/<id>`: Die Shell-Navigation (0012) nutzt `<NavLink end>`,
+  der Eintrag ist daher auf `/briefing/<id>` nicht aktiv; die Shell liegt außerhalb des Plans.
+  A: Eintrag nur auf `/briefing` aktiv prüfen, A9 anpassen, Korrektur der Shell später. B: `end`
+  in der Shell-Navigation entfernen (Datei außerhalb des Plans). Empfehlung: A. → Wie empfohlen;
+  die Shell bleibt unberührt. (Morten Möller, 2026-12-08)
+- [x] A17 Erneut versuchen nach 0 %: Die Fehlerquote lässt sich nur auf dem Dashboard ändern;
+  das Verlassen mit ungespeicherten Werten verwirft sie nach dem Dialog, `briefing-save-retry`
+  ist nach 0 % nicht mehr erreichbar. A: Test prüft, dass „Erneut versuchen“ bei 100 % erneut
+  sendet und „Nicht gespeichert“ bleibt, dann Verlassen über den Dialog, 0 %, Rückkehr, erneute
+  Eingabe, „Gespeichert“ und Neuladen. B: ungespeicherte Werte über ein Remount halten
+  (`sessionStorage`), neues Verhalten. Empfehlung: A. → Wie empfohlen. (Morten Möller, 2026-12-08)
 
 ## Verifikationsplan
 
