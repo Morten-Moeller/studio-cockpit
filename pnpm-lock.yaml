@@ -234,11 +234,11 @@ importers:
         specifier: ^3.14.31
         version: 3.14.31(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ui-sdk/core':
-        specifier: 0.1.0-beta.20
-        version: 0.1.0-beta.20
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23
       '@ui-sdk/react':
         specifier: 0.1.0-beta.23
-        version: 0.1.0-beta.23(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.20)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.1.0-beta.23(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@6.0.3)
@@ -858,8 +858,8 @@ packages:
     resolution: {integrity: sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@ui-sdk/core@0.1.0-beta.20':
-    resolution: {integrity: sha512-LuC5Ks+chWV5vEpjZFPWsYVnngIkZQFUC3HHGNVdRQyLVKfSZv/Hd7zotzRa0pnoN2BWcNk33ipe2G7dZYzZxg==}
+  '@ui-sdk/core@0.1.0-beta.23':
+    resolution: {integrity: sha512-lf+hlu/5gijnjXsPL/VtTPTSzzoL18lSt4WJ9jfUg7xdU3QN4WH/AjXs/z6Vdp6+Ctg2gqpliAqidlJkYg8omg==}
 
   '@ui-sdk/react@0.1.0-beta.23':
     resolution: {integrity: sha512-3ahRPFjaN5TgVV/lucbZ8mZ8G/vqmaEVPFS2EGAY0u5SsvvhW9BMTr5Mx5iiRcOvF5e/qd1WNmnj7wQs2o1ekQ==}
@@ -2775,11 +2775,11 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
 
-  '@ui-sdk/core@0.1.0-beta.20': {}
+  '@ui-sdk/core@0.1.0-beta.23': {}
 
-  '@ui-sdk/react@0.1.0-beta.23(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.20)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ui-sdk/react@0.1.0-beta.23(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ui-sdk/core': 0.1.0-beta.20
+      '@ui-sdk/core': 0.1.0-beta.23
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
