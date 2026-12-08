@@ -20,6 +20,7 @@ export function PhotoDropZone({ disabled, onFiles }: PhotoDropZoneProps) {
   const [isDragging, setDragging] = useState(false);
   const hintId = useId();
   const zoneRef = useRef<HTMLDivElement>(null);
+  const onFilesRef = useRef(onFiles);
   const chooseInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
 
@@ -34,6 +35,10 @@ export function PhotoDropZone({ disabled, onFiles }: PhotoDropZoneProps) {
     takeFiles(event.currentTarget.files);
     event.currentTarget.value = '';
   }
+
+  useEffect(() => {
+    onFilesRef.current = onFiles;
+  }, [onFiles]);
 
   useEffect(() => {
     const zone = zoneRef.current;
@@ -58,7 +63,7 @@ export function PhotoDropZone({ disabled, onFiles }: PhotoDropZoneProps) {
       setDragging(false);
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (!disabled && files.length > 0) {
-        onFiles(files);
+        onFilesRef.current(files);
       }
     }
     zone.addEventListener('dragenter', onDragOver);
@@ -71,7 +76,7 @@ export function PhotoDropZone({ disabled, onFiles }: PhotoDropZoneProps) {
       zone.removeEventListener('dragleave', onDragLeave);
       zone.removeEventListener('drop', onDrop);
     };
-  }, [disabled, onFiles]);
+  }, [disabled]);
 
   return (
     <div

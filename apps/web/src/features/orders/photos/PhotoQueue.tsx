@@ -80,7 +80,7 @@ function QueueItem({ entry, onRetry, onDismiss }: QueueItemProps) {
       </div>
       {entry.state === 'error' ? (
         <div className={styles.queueActions}>
-          {entry.error === 'upload' ? (
+          {entry.error === 'upload' && entry.prepared !== undefined ? (
             <Button onClick={() => onRetry(entry.id)} data-testid="orders-photos-queue-retry">
               {t('queue.retry')}
             </Button>
