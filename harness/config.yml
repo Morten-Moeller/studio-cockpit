@@ -34,6 +34,8 @@ e2e_in_ci: true
 #   - "eclipse-temurin 25"
 #   - "nodejs 24 adr:0003"
 stack:
+  - "nodejs 26"
+  - "react 19"
 
 # Days after a line became LTS before `make deps` fails for a stack entry on an older line.
 stack_lts_grace_days: 30

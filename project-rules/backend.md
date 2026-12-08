@@ -1,37 +1,66 @@
 ---
-sources: []
+sources: [packages/mock-api/package.json, packages/mock-api/src/index.ts, packages/mock-api/src/browser.ts, packages/mock-api/src/node.ts, packages/mock-api/src/db/database.ts, packages/mock-api/src/platform/**, packages/schema/package.json, packages/schema/src/problem.ts]
 ---
 
 # Backend rules
 
-<!-- TODO: fill at project start. Delete sections that do not apply. -->
+There is no server backend (ADR 0003). The backend of this project is the mock API in
+`packages/mock-api`: MSW handlers that answer the HTTP API in the browser, with the data in
+IndexedDB. `packages/schema` has the Zod schemas of the contract (ADR 0002).
 
 ## Stack
 
-- Language, runtime and version: TODO (newest LTS line by `harness/policies/versions.md`; the
-  release lines also stand in `stack` of `harness/config.yml`)
-- Framework: TODO
-- Database and migration tool: TODO
+- TypeScript 6.0 on Node.js 26 for tests; the handlers run in the browser.
+- MSW 3: `setupWorker` in the browser (`src/browser.ts`), `setupServer` in Vitest
+  (`src/node.ts`).
+- Database: IndexedDB through `idb`. In Vitest `fake-indexeddb`.
 
 ## Structure
 
-- Layering (or the decision not to layer) and the ADR behind it: TODO
-- Where a feature lives: TODO
-- Dependency direction: TODO
+- No layers. A feature lives in `packages/mock-api/src/<feature>/`: `handlers.ts`, its data
+  access and its tests (A1.1).
+- A handler file `handlers.ts` exports `handlers: HttpHandler[]`. `src/index.ts` collects these
+  files with `import.meta.glob` and adds the 404 answer for unknown paths under `/api/` as the
+  last handler. No central file names a feature (geprüft:
+  `packages/mock-api/src/status/status.test.ts`).
+- `src/db/` has the database schema. `src/platform/` has technical code without business terms
+  (problem details; later the network simulator, Spec 0005).
+- Dependency direction: `apps/web` → `mock-api` → `schema`. `schema` depends on `zod` only
+  (geprüft: eslint `no-restricted-imports`). A feature uses `db` and `platform`; `platform` uses
+  no feature.
+- No side effect at import (A6.3): `createWorker()` and `createServer()` are functions; the
+  caller starts them.
 
 ## Data
 
-- Migrations are high risk: one migration per change, reversible, reviewed by a person.
-- Transactions and consistency rules: TODO
-- Personal data: where it lives, how it is deleted: TODO
+- The IndexedDB schema has the version number `SCHEMA_VERSION` in `src/db/database.ts`. A change
+  to object stores or indexes is a new version with its own step in `upgrade` (A4.1). It is high
+  risk and runs alone in its wave (`docs/roadmap.md`).
+- Ids are UUIDv7 from `uuid` (A4.2). Every record has `createdAt` and `updatedAt` as RFC 3339
+  strings in UTC (A4.3).
+- A handler opens the database with `withDatabase` and uses at most one IndexedDB transaction
+  (A3.3). A read followed by a write that depends on it runs in one `readwrite` transaction
+  (A4.4).
+- Personal data: none. The demo has only invented data, and no data leaves the browser
+  (ADR 0004).
 
 ## Errors, logging, configuration
 
-- Error model (exceptions, result types, error codes): TODO
-- Logging library and what is never logged (secrets, personal data): TODO
-- Configuration source and secret handling: TODO. No secret in the repository.
+- Error model: every error response is RFC 9457 problem details with `Content-Type:
+  application/problem+json` and a stable `errorCode` (A2.3), built by `problemResponse` in
+  `src/platform/problem.ts`. The values of `errorCode` are the enum `ErrorCode` in
+  `packages/schema/src/problem.ts`.
+- Data access code returns values or throws typed errors; the handler builds the HTTP response
+  (A3.5).
+- Logging: none. The worker starts with `quiet: true`. A6.4 has no subject (ADR 0003).
+- Configuration: none. No environment variables and no secrets (ADR 0005).
 
 ## APIs
 
-- Contract first: every endpoint or event exists in `contracts/` before the code.
-- Authentication and authorisation pattern: TODO
+- The Zod schemas in `packages/schema` are the contract (ADR 0002). An endpoint has its request
+  and response schema there before the handler exists. Spec 0002 adds the generated OpenAPI file
+  in `contracts/api/`.
+- Paths start with `/api/`. Field names in camelCase, enum values in UPPER_SNAKE_CASE, times in
+  RFC 3339 with an offset (A2.2).
+- A handler checks the request against its schema before the first database operation (A3.1).
+- Authentication and authorisation: none (ADR 0004). A5.1 to A5.3 and A2.5 have no subject.

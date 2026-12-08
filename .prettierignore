@@ -1,0 +1,16 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+pnpm-lock.yaml
+apps/web/public/mockServiceWorker.js
+.claude/
+.githooks/
+.github/workflows/
+.github/pull_request_template.md
+.github/CODEOWNERS
+harness/
+contracts/
+docs/
+project-rules/
+*.md

@@ -5,16 +5,22 @@
 
 include harness/gates.mk
 
-.PHONY: test typecheck lint e2e
+.PHONY: test typecheck lint e2e dev format
 
-test: ## Unit and integration tests
-	@echo "make test: not configured. Fill this target in Makefile. See harness/quality-gates.md."; exit 1
+test: ## Unit and integration tests (Vitest in every package)
+	@pnpm --silent test
 
-typecheck: ## Static type check
-	@echo "make typecheck: not configured. Fill this target in Makefile. See harness/quality-gates.md."; exit 1
+typecheck: ## Static type check (tsc in every package) and the production build
+	@pnpm --silent typecheck
 
-lint: ## Style and static rules
-	@echo "make lint: not configured. Fill this target in Makefile. See harness/quality-gates.md."; exit 1
+lint: ## ESLint, Prettier and the check of the message keys
+	@pnpm --silent lint
 
-e2e: ## End-to-end tests of user flows (project-rules/testing.md)
-	@echo "make e2e: no end-to-end tests configured. See project-rules/testing.md."
+e2e: ## End-to-end tests against the production build on a free port (project-rules/testing.md)
+	@pnpm --silent e2e
+
+dev: ## Start the application with the Vite dev server
+	@pnpm --silent dev
+
+format: ## Format every file with Prettier
+	@pnpm --silent format
