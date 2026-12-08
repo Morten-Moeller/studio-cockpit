@@ -1,14 +1,14 @@
 ---
 id: "0010"
 title: Widget „Notizen“
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#15"
+note: A19 nicht prüfbar (Größe von widget-notes-retry im Browser), Issue #16
 ---
 
 # Widget „Notizen“
