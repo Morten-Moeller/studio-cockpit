@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { WidgetPlacement, WidgetType } from '@studio-cockpit/schema';
+import { createId } from '../../api/id.ts';
 import { EmptyState } from '../../ui/EmptyState.tsx';
 import { ErrorState } from '../../ui/ErrorState.tsx';
 import { Skeleton } from '../../ui/Skeleton.tsx';
@@ -11,7 +12,6 @@ import { FallbackWidget } from './FallbackWidget.tsx';
 import { appendWidget, moveWidget, withoutWidget } from './grid.ts';
 import { useBreakpoint } from './useBreakpoint.ts';
 import { useDashboardLayout } from './useDashboardLayout.ts';
-import { createWidgetId } from './widgetId.ts';
 import { widgetDefinitions, type WidgetDefinitions } from './widgetRegistry.ts';
 import { useWidgetTitle } from './widgetTitles.ts';
 
@@ -35,7 +35,7 @@ export function DashboardScreen({ definitions = widgetDefinitions }: DashboardSc
   }
 
   function add(type: WidgetType) {
-    save(appendWidget(widgets, { id: createWidgetId(), type }, breakpoint));
+    save(appendWidget(widgets, { id: createId(), type }, breakpoint));
   }
 
   function remove(widget: WidgetPlacement) {

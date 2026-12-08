@@ -25,7 +25,8 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   `apps/web/src/app/router.tsx` collects these files with `import.meta.glob`. No central file
   names a feature (geprüft: `apps/web/src/app/router.test.tsx`).
 - `apps/web/src/app/` has the router and the screen "Seite nicht gefunden". `apps/web/src/api/`
-  has the HTTP client and `demoContext.tsx` (ADR 0012): `DemoProvider` and `useDemo()` for the
+  has the HTTP client, `id.ts` with `createId(now, random)` (a UUIDv7 for every id that the
+  client creates, Spec 0010) and `demoContext.tsx` (ADR 0012): `DemoProvider` and `useDemo()` for the
   object `Demo` of `startDemo()`. `main.tsx` puts `DemoProvider` around the router only when the
   worker runs; `useDemo()` outside the provider throws. Only `main.tsx`, widgets and tests import
   `demoContext.tsx`; no module keeps `Demo` in a variable at module level. `apps/web/src/i18n/` has the i18n setup and the format functions.
@@ -87,6 +88,11 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   throws `ApiError` like `getJson`. A write with an optimistic update sets the new value in the
   query cache, restores the previous value on an error with a message, and invalidates the query
   key afterwards; writes of one resource run in order through `scope` of the mutation.
+- Ids for `PUT`: the client creates the id of a new record with `createId()` from
+  `apps/web/src/api/id.ts` (A4.2), also the id of a new widget of the dashboard. With several
+  open writes of one resource, a failed write reverts only its own change in the cache (the
+  reverse operation, not a copy of the whole list from before), so an earlier successful change
+  of another record stays visible (Spec 0010).
 - Settings of the network simulator: query key `['network-settings']`, read with
   `demo.readNetworkSettings()`, written with `demo.updateNetworkSettings()` as a mutation with an
   optimistic update (Spec 0016). After a saved change and after `demo.reset()` the widget
