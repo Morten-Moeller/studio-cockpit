@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { DemoStatus } from '@studio-cockpit/schema';
 import { getJson } from '../../api/http.ts';
 import { useFormat } from '../../i18n/format.ts';
+import { ErrorState } from '../../ui/ErrorState.tsx';
+import { Skeleton } from '../../ui/Skeleton.tsx';
 
 export function StartScreen() {
   const { t } = useTranslation('start');
@@ -18,16 +20,15 @@ export function StartScreen() {
     <div data-testid="start-screen">
       <h1 data-testid="start-title">{t('title')}</h1>
       {isLoading ? (
-        <p role="status" data-testid="start-loading">
-          {t('loading')}
-        </p>
+        <Skeleton label={t('loading')} testId="start-loading" />
       ) : status.isError ? (
-        <div role="alert" data-testid="start-error">
-          <p>{t('error.text')}</p>
-          <button type="button" data-testid="start-retry" onClick={() => void status.refetch()}>
-            {t('error.retry')}
-          </button>
-        </div>
+        <ErrorState
+          title={t('error.title')}
+          text={t('error.text')}
+          onRetry={() => status.refetch()}
+          testId="start-error"
+          retryTestId="start-retry"
+        />
       ) : (
         <section aria-labelledby="start-status-heading" data-testid="start-status">
           <h2 id="start-status-heading">{t('status.heading')}</h2>

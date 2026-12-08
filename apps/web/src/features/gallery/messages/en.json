@@ -1,0 +1,67 @@
+{
+  "title": "Components",
+  "intro": "Every shared component of the interface in an example you can use.",
+  "form": {
+    "heading": "Form",
+    "name": {
+      "label": "Name",
+      "description": "First and last name.",
+      "valueMissing": "Please enter a name."
+    },
+    "email": {
+      "label": "Email",
+      "description": "Optional, for a confirmation.",
+      "typeMismatch": "Please enter an email address like name@example.com."
+    },
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "dialog": {
+    "heading": "Dialog",
+    "open": "Open dialog",
+    "title": "Set a title",
+    "description": "The title shows on the screen “Components”.",
+    "field": {
+      "label": "Title",
+      "description": "For example “Wedding in May”."
+    },
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "result": "Applied title: {{value}}",
+    "noResult": "No title applied yet."
+  },
+  "drawer": {
+    "heading": "Drawer",
+    "open": "Open drawer",
+    "title": "Details",
+    "description": "A drawer shows details without leaving the screen.",
+    "text": "On narrow screens it comes from the bottom edge, otherwise from the right edge.",
+    "done": "Done"
+  },
+  "list": {
+    "heading": "Notification with undo",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "removed": "{{name}} removed",
+    "items": {
+      "wedding": "Berger wedding",
+      "portrait": "Kaya portrait",
+      "product": "Lindner product photos"
+    },
+    "empty": {
+      "title": "No examples",
+      "text": "All example entries are removed.",
+      "restore": "Restore examples"
+    }
+  },
+  "skeleton": {
+    "heading": "Loading state",
+    "label": "Loading the example content …"
+  },
+  "error": {
+    "heading": "Error state",
+    "title": "Content unavailable",
+    "text": "The example content could not be loaded.",
+    "retried": "New attempt started"
+  }
+}

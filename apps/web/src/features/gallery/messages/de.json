@@ -1,0 +1,67 @@
+{
+  "title": "Bausteine",
+  "intro": "Jeder gemeinsame Baustein der Oberfläche in einer bedienbaren Beispielsituation.",
+  "form": {
+    "heading": "Formular",
+    "name": {
+      "label": "Name",
+      "description": "Vor- und Nachname.",
+      "valueMissing": "Bitte einen Namen eingeben."
+    },
+    "email": {
+      "label": "E-Mail",
+      "description": "Optional, für eine Bestätigung.",
+      "typeMismatch": "Bitte eine E-Mail-Adresse wie name@beispiel.de eingeben."
+    },
+    "save": "Speichern",
+    "saved": "Gespeichert"
+  },
+  "dialog": {
+    "heading": "Dialog",
+    "open": "Dialog öffnen",
+    "title": "Titel festlegen",
+    "description": "Der Titel erscheint auf dem Bildschirm „Bausteine“.",
+    "field": {
+      "label": "Titel",
+      "description": "Zum Beispiel „Hochzeit im Mai“."
+    },
+    "cancel": "Abbrechen",
+    "apply": "Übernehmen",
+    "result": "Übernommener Titel: {{value}}",
+    "noResult": "Noch kein Titel übernommen."
+  },
+  "drawer": {
+    "heading": "Drawer",
+    "open": "Drawer öffnen",
+    "title": "Details",
+    "description": "Ein Drawer zeigt Details, ohne den Bildschirm zu verlassen.",
+    "text": "Auf schmalen Bildschirmen kommt er vom unteren Rand, sonst vom rechten Rand.",
+    "done": "Fertig"
+  },
+  "list": {
+    "heading": "Meldung mit Rückgängig",
+    "remove": "Entfernen",
+    "removeLabel": "{{name}} entfernen",
+    "removed": "{{name}} entfernt",
+    "items": {
+      "wedding": "Hochzeit Berger",
+      "portrait": "Porträt Kaya",
+      "product": "Produktfotos Lindner"
+    },
+    "empty": {
+      "title": "Keine Beispiele",
+      "text": "Alle Beispieleinträge sind entfernt.",
+      "restore": "Beispiele wiederherstellen"
+    }
+  },
+  "skeleton": {
+    "heading": "Ladezustand",
+    "label": "Beispielinhalt wird geladen …"
+  },
+  "error": {
+    "heading": "Fehlerzustand",
+    "title": "Inhalt nicht verfügbar",
+    "text": "Der Beispielinhalt konnte nicht geladen werden.",
+    "retried": "Neuer Versuch gestartet"
+  }
+}

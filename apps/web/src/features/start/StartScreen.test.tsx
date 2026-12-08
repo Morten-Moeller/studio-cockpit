@@ -1,3 +1,4 @@
+import '../../test/uiSdk.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -30,7 +31,14 @@ describe('StartScreen', () => {
   it('shows the loading state', async () => {
     await renderStartScreen();
 
-    expect(screen.getByTestId('start-loading')).toBeDefined();
+    const loading = screen.getByTestId('start-loading');
+    expect(screen.getByRole('status')).toBe(loading);
+    expect(loading.textContent).toBe('Demo-Status wird geladen …');
+    const bars = loading.querySelectorAll('[data-testid="ui-skeleton-bar"]');
+    expect(bars.length).toBeGreaterThan(0);
+    for (const bar of bars) {
+      expect(bar.getAttribute('aria-hidden')).toBe('true');
+    }
     expect(screen.queryByTestId('start-status')).toBeNull();
 
     await screen.findByTestId('start-status');
@@ -66,7 +74,8 @@ describe('StartScreen', () => {
     await renderStartScreen();
 
     const retry = await screen.findByTestId('start-retry');
-    expect(screen.getByTestId('start-error')).toBeDefined();
+    expect(screen.getByRole('alert')).toBe(screen.getByTestId('start-error'));
+    expect(screen.getByTestId('start-error').contains(retry)).toBe(true);
     expect(retry.textContent).toBe('Erneut versuchen');
     expect(screen.queryByTestId('start-status')).toBeNull();
 
