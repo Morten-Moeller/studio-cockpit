@@ -146,6 +146,7 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - Calendar days and weeks are computed in the time zone of the browser; the end-to-end tests run
   in `Europe/Berlin`.
 - Accessibility: keyboard reachable, labelled controls (geprüft: eslint `jsx-a11y` strict).
+  Findings on colour values are reported, not fixed.
 - Input methods (Spec 0012): no function only through Hover. A rule with `:hover` sets only
   `color`, `background-color`, `border-color` or `text-decoration`; no source file uses
   `onMouseEnter`, `onMouseOver`, `onPointerEnter` or `onPointerOver` (geprüft:
@@ -155,7 +156,6 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   shortcut without a modifier key does not run in a text field.
 - Every swipe action has the same action in a menu. A swipe runs only with `pointer: coarse` and
   `pointerType` `touch`, with `touch-action: pan-y`, so vertical scrolling stays free.
-  Findings on colour values are reported, not fixed.
 - Elements that end-to-end tests drive have a `data-testid` with the feature name as prefix
   (`start-retry`), `shell-` in `apps/web/src/shell/`, `ui-` in `apps/web/src/ui/`, `widget-<widget>-`
   in `apps/web/src/features/widgets/<widget>/` (`widget-network-simulator-offline`).
