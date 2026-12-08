@@ -1,14 +1,14 @@
 ---
 id: "0012"
 title: Eingabearten
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#18"
+note: alle Kriterien erfüllt
 ---
 
 # Eingabearten
