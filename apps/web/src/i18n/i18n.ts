@@ -50,13 +50,21 @@ export function initialLanguage(stored: string | null, preferred: readonly strin
 }
 
 export function readStoredLanguage(): string | null {
-  return localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }
 
 export async function changeLanguage(instance: i18n, language: Language): Promise<void> {
   await instance.changeLanguage(language);
   document.documentElement.lang = language;
-  localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    return;
+  }
 }
 
 export async function createI18n(language: Language): Promise<i18n> {

@@ -10,8 +10,16 @@ export function isColorScheme(value: unknown): value is ColorScheme {
   return COLOR_SCHEMES.some((scheme) => scheme === value);
 }
 
+function readStoredColorScheme(): string | null {
+  try {
+    return localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function readColorScheme(): ColorScheme {
-  const stored = localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+  const stored = readStoredColorScheme();
   return isColorScheme(stored) ? stored : DEFAULT_COLOR_SCHEME;
 }
 
@@ -20,6 +28,10 @@ export function applyColorScheme(scheme: ColorScheme): void {
 }
 
 export function storeColorScheme(scheme: ColorScheme): void {
-  localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, scheme);
   applyColorScheme(scheme);
+  try {
+    localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, scheme);
+  } catch {
+    return;
+  }
 }

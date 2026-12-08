@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   LANGUAGE_STORAGE_KEY,
   changeLanguage,
@@ -10,6 +10,31 @@ import {
 beforeEach(() => {
   localStorage.clear();
   document.documentElement.lang = 'de';
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+function blockStorage(): void {
+  const denied = () => {
+    throw new DOMException('The storage is blocked.', 'SecurityError');
+  };
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(denied);
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(denied);
+}
+
+describe('blocked storage', () => {
+  it('reads no stored language and still switches the language', async () => {
+    const i18n = await createI18n('de');
+    blockStorage();
+
+    expect(readStoredLanguage()).toBeNull();
+    await changeLanguage(i18n, 'en');
+
+    expect(i18n.language).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+  });
 });
 
 describe('initialLanguage', () => {

@@ -178,6 +178,7 @@ Dateien:
 - `apps/web/src/shell/ColorSchemeSelect.tsx`: neu, natives `select` für System, Hell, Dunkel
 - `apps/web/src/shell/PreferenceSelect.module.css`: neu, Aussehen beider Auswahlfelder
 - `apps/web/src/shell/colorScheme.ts`: neu, Typ `ColorScheme`, Lesen, Speichern und Anwenden der Wahl
+- `apps/web/src/shell/colorScheme.test.ts`: neu, Lesen der Wahl, gesperrter Speicher
 - `apps/web/src/shell/classNames.ts`: neu, Helfer für Klassennamen aus CSS-Modulen
 - `apps/web/src/shell/messages/de.json`: neu
 - `apps/web/src/shell/messages/en.json`: neu
