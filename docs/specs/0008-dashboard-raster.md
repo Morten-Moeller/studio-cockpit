@@ -1,14 +1,14 @@
 ---
 id: "0008"
 title: Dashboard-Raster
-status: Review
+status: done
 risk: medium
 adrs: ["0011"]
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#11"
+note: alle Kriterien erfüllt
 ---
 
 # Dashboard-Raster
