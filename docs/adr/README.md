@@ -17,3 +17,4 @@ Wann ein ADR nötig ist: `harness/policies/adr.md`. Format MADR aus `0000-templa
 | 0010 | Hintergrundfarbe hinter Dialog und Drawer als neue Variable in tokens.css | accepted | 2026-12-08 |
 | 0011 | Widget-Registry im Feature Dashboard | accepted | 2026-12-08 |
 | 0012 | Steuerung der Demo im Frontend und Rückweg aus Offline | accepted | 2026-12-08 |
+| 0013 | Lazy Routes, Bundle-Budget als Build-Gate und Core Web Vitals in eigenem Workflow | accepted | 2026-12-08 |

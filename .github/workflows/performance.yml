@@ -1,0 +1,32 @@
+name: Performance
+
+# Core Web Vitals of the production build (Spec 0013, ADR 0013): make perf measures LCP, INP and
+# CLS with Playwright in the profile "Gate" (fails above the limits) and "Langsames 4G" (report
+# only) and writes the table to the job summary. Not a required check in the ruleset.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-vitals:
+    name: performance (web-vitals)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - run: make perf

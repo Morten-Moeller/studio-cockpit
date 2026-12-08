@@ -265,6 +265,35 @@ test('reaches every control of the shell with the keyboard', async ({ page }) =>
   expect(order.indexOf('shell-command-open')).toBe(order.indexOf('shell-color-scheme') + 1);
 });
 
+test('loads the orders screen only when it is opened', async ({ page }, testInfo) => {
+  const ordersChunks: string[] = [];
+  page.on('request', (request) => {
+    if (/^\/assets\/OrdersScreen-[^/]+\.js$/.test(new URL(request.url()).pathname)) {
+      ordersChunks.push(request.url());
+    }
+  });
+  await openShell(page);
+  await expect(page.getByTestId('start-screen')).toBeVisible();
+  await expect(page.getByTestId('shell-nav-link')).toHaveText([
+    'Start',
+    'Dashboard',
+    'Aufträge',
+    'Briefing',
+  ]);
+
+  expect(ordersChunks).toEqual([]);
+
+  const ordersLink = page.getByTestId('shell-nav-link').filter({ hasText: 'Aufträge' });
+  if (TOUCH_PROJECTS.includes(testInfo.project.name)) {
+    await ordersLink.tap();
+  } else {
+    await ordersLink.click();
+  }
+
+  await expect(page.getByTestId('orders-row-link').first()).toBeVisible();
+  expect(ordersChunks).toHaveLength(1);
+});
+
 test('switches off transitions for reduced motion', async ({ page }) => {
   const durations = () =>
     page

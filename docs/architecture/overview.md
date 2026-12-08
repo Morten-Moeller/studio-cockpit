@@ -61,7 +61,9 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 | `packages/mock-api/src/platform/` | technischer Code ohne Fachbegriffe (Problem Details) | `packages/schema` |
 
 Routen und Handler werden je Feature-Verzeichnis registriert: eine Datei `route.tsx` oder
-`handlers.ts` genügt, keine zentrale Datei nennt ein Feature. Widgets werden ebenso registriert:
+`handlers.ts` genügt, keine zentrale Datei nennt ein Feature. `route.tsx` lädt die Bildschirme
+über das Feld `lazy` des Route-Objekts: ein Route-Chunk je Bildschirm, nur Pfad, Navigation und
+Icon liegen im initialen JavaScript (ADR 0013). Widgets werden ebenso registriert:
 eine Datei `apps/web/src/features/widgets/<widget>/widget.tsx` genügt; die Widget-Registry des
 Dashboards sammelt sie, keine andere Datei nennt ein Widget-Verzeichnis (ADR 0011). Die
 Rückweg-Karte nennt nur den Typ `NETWORK_SIMULATOR` und holt das Widget aus der Registry
