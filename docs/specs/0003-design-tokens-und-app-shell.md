@@ -1,14 +1,14 @@
 ---
 id: "0003"
 title: Design-Tokens und App-Shell
-status: Review
+status: done
 risk: high
 adrs: ["0006", "0007", "0009"]
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#8"
+note: alle Kriterien erfüllt
 ---
 
 # Design-Tokens und App-Shell
