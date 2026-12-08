@@ -1,0 +1,63 @@
+{
+  "heading": "Fotos",
+  "count": "{{current}} von {{max}} Fotos",
+  "loading": "Fotos werden geladen",
+  "empty": {
+    "title": "Noch keine Fotos",
+    "text": "Ziehen Sie Bilder in die Fläche oder wählen Sie Fotos aus."
+  },
+  "error": {
+    "title": "Fotos konnten nicht geladen werden",
+    "text": "Prüfen Sie die Verbindung und versuchen Sie es erneut."
+  },
+  "dropzone": {
+    "hint": "Bilder hierher ziehen: JPEG, PNG oder WebP, höchstens {{max}} Fotos je Auftrag."
+  },
+  "choose": "Fotos auswählen",
+  "camera": "Foto aufnehmen",
+  "input": {
+    "choose": "Fotos zum Hochladen",
+    "camera": "Foto von der Kamera"
+  },
+  "limit": "Die Obergrenze von {{max}} Fotos ist erreicht. Löschen Sie ein Foto, um ein neues hochzuladen.",
+  "queue": {
+    "previewAlt": "Vorschau von {{fileName}}",
+    "label": "Warteschlange",
+    "state": {
+      "waiting": "Wartet",
+      "preparing": "Wird verkleinert",
+      "uploading": "Wird hochgeladen",
+      "error": "Fehler"
+    },
+    "error": {
+      "type": "Dateityp nicht erlaubt (JPEG, PNG, WebP)",
+      "decode": "Bild kann nicht gelesen werden",
+      "tooLarge": "Datei zu groß",
+      "limit": "Höchstens {{max}} Fotos je Auftrag",
+      "upload": "Hochladen fehlgeschlagen"
+    },
+    "progress": "{{done}} von {{total}} hochgeladen",
+    "started_one": "{{count}} Foto wird hochgeladen",
+    "started_other": "{{count}} Fotos werden hochgeladen",
+    "finished_one": "{{count}} Foto hochgeladen",
+    "finished_other": "{{count}} Fotos hochgeladen",
+    "retry": "Erneut versuchen",
+    "dismiss": "Entfernen",
+    "dismissLabel": "{{fileName}} aus der Warteschlange entfernen"
+  },
+  "item": {
+    "sizeKb": "{{value}} KB",
+    "sizeMb": "{{value}} MB",
+    "dimensions": "{{width}} × {{height}} px",
+    "broken": "Bild nicht verfügbar"
+  },
+  "delete": {
+    "trigger": "Löschen",
+    "title": "Foto löschen?",
+    "description": "„{{fileName}}“ wird endgültig gelöscht.",
+    "confirm": "Löschen",
+    "cancel": "Abbrechen",
+    "error": "Das Foto konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "done": "Foto gelöscht"
+  }
+}

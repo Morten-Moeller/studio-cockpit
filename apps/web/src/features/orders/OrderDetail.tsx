@@ -11,6 +11,7 @@ import { Skeleton } from '../../ui/Skeleton.tsx';
 import styles from './OrderDetail.module.css';
 import { SHOOT_TYPE_KEYS, STATUS_KEYS } from './orderLabels.ts';
 import { customerQuery, orderQuery } from './orderQueries.ts';
+import { OrderPhotos } from './photos/OrderPhotos.tsx';
 
 interface OrderDetailProps {
   orderId: string;
@@ -220,6 +221,7 @@ export function OrderDetail({ orderId, listSearch, showBack, focusHeading }: Ord
           />
         ) : null}
       </section>
+      <OrderPhotos key={data.id} orderId={data.id} />
     </section>
   );
 }
