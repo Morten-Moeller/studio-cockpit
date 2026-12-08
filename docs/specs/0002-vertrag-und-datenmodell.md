@@ -1,7 +1,7 @@
 ---
 id: "0002"
 title: Vertrag und Datenmodell
-status: approved
+status: Review
 risk: high
 adrs: ["0002", "0003"]
 owner: Morten Möller
@@ -238,6 +238,9 @@ Dateien:
 - `packages/mock-api/src/db/database.test.ts`: neu, neue Datenbank, Upgrade von Version 1
 - `packages/mock-api/src/db/records.test.ts`: neu, Schemas tabellengetrieben, Schreiben und Lesen je Store
 - `packages/mock-api/src/status/status.test.ts`: ändern, erwartet `SCHEMA_VERSION` statt 1
+- `packages/mock-api/src/platform/problem.ts`: ändern, Titel für die sechs neuen Werte von `ErrorCode`
+- `apps/web/src/features/start/StartScreen.test.tsx`: ändern, erwartet Schema-Version '2'
+- `apps/web/e2e/start.spec.ts`: ändern, erwartet Schema-Version '2'
 - `scripts/generate-openapi.ts`: neu, schreibt `contracts/api/openapi.yaml` mit `stringify` aus `yaml`, davor der Kommentar mit Quelle und Generator
 - `scripts/generate-openapi.test.ts`: neu
 - `contracts/api/openapi.yaml`: neu, erzeugt
@@ -320,6 +323,12 @@ erzeugen: `contracts/api/openapi.yaml` mit `make contracts`.
 - [x] Überschneidung mit Spec 0003 derselben Welle (`docs/architecture/overview.md`,
   `package.json`, `pnpm-lock.yaml`)? → wave-check mit 0003: keine Überschneidung; 0002 behält
   docs/architecture/overview.md, 0003 lässt sie aus. (Session, 2026-12-08)
+- [x] Schema-Version 2 lässt `StartScreen.test.tsx` und `e2e/start.spec.ts` fehlschlagen, die
+  fest '1' erwarten; beide liegen unter `apps/web/` außerhalb der Dateiliste. Dazu braucht
+  `TITLES` in `platform/problem.ts` die neuen Werte von `ErrorCode`. → Option (a): Beide Tests
+  erwarten '2'; die beiden Testdateien und `packages/mock-api/src/platform/problem.ts` (sechs
+  neue Titel) kommen in die Dateiliste. Der Worker von 0003 ändert keine der beiden Testdateien.
+  (Morten Möller, 2026-12-08)
 
 ## Verifikationsplan
 

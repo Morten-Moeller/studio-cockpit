@@ -17,3 +17,4 @@
 
 apps/web/public/mockServiceWorker.js linguist-generated=true
 pnpm-lock.yaml linguist-generated=true
+contracts/api/openapi.yaml linguist-generated=true

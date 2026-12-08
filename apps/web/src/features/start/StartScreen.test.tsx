@@ -45,7 +45,7 @@ describe('StartScreen', () => {
     const value = createdAt.getAttribute('datetime') ?? '';
     expect(Number.isNaN(Date.parse(value))).toBe(false);
     expect(createdAt.textContent).toBe(formatInGerman(value));
-    expect(screen.getByTestId('start-schema-version').textContent).toBe('1');
+    expect(screen.getByTestId('start-schema-version').textContent).toBe('2');
   });
 
   it('shows the error state and loads again on retry', async () => {

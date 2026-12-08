@@ -1,0 +1,2411 @@
+# Generated file. Do not edit.
+# Source: packages/schema/src/openapi.ts
+# Generator: make contracts (scripts/generate-openapi.ts)
+openapi: 3.1.0
+info:
+  title: studio-cockpit API
+  version: 1.0.0
+  description: HTTP API of studio-cockpit. Generated from the Zod schemas in packages/schema.
+paths:
+  /api/status:
+    get:
+      operationId: getStatus
+      responses:
+        "200":
+          description: Status of the demo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoStatus"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/customers:
+    get:
+      operationId: listCustomers
+      parameters:
+        - in: query
+          name: page
+          schema:
+            default: 1
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+        - in: query
+          name: pageSize
+          schema:
+            default: 25
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: direction
+          schema:
+            default: ASC
+            type: string
+            enum:
+              - ASC
+              - DESC
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: sort
+          schema:
+            default: NAME
+            type: string
+            enum:
+              - NAME
+              - CREATED_AT
+      responses:
+        "200":
+          description: One page of customers.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Customer"
+                  page:
+                    type: integer
+                    minimum: 1
+                    maximum: 9007199254740991
+                  pageSize:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalItems:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  totalPages:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalItems
+                  - totalPages
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created. The body has the id of the new resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Created"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/customers/{customerId}:
+    get:
+      operationId: getCustomer
+      parameters:
+        - in: path
+          name: customerId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "200":
+          description: The customer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - in: query
+          name: page
+          schema:
+            default: 1
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+        - in: query
+          name: pageSize
+          schema:
+            default: 25
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: direction
+          schema:
+            default: ASC
+            type: string
+            enum:
+              - ASC
+              - DESC
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum:
+              - REQUESTED
+              - CONFIRMED
+              - IN_PROGRESS
+              - DELIVERED
+              - CANCELLED
+        - in: query
+          name: customerId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        - in: query
+          name: shootFrom
+          schema:
+            type: string
+            format: date-time
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        - in: query
+          name: shootTo
+          schema:
+            type: string
+            format: date-time
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        - in: query
+          name: sort
+          schema:
+            default: SHOOT_AT
+            type: string
+            enum:
+              - SHOOT_AT
+              - CREATED_AT
+              - TITLE
+              - CUSTOMER_NAME
+              - FEE
+              - STATUS
+      responses:
+        "200":
+          description: One page of orders.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/OrderListItem"
+                  page:
+                    type: integer
+                    minimum: 1
+                    maximum: 9007199254740991
+                  pageSize:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalItems:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  totalPages:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalItems
+                  - totalPages
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/orders/{orderId}:
+    get:
+      operationId: getOrder
+      parameters:
+        - in: path
+          name: orderId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: patchOrder
+      parameters:
+        - in: path
+          name: orderId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderPatch"
+      responses:
+        "204":
+          description: Done. No body.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/briefing-drafts:
+    get:
+      operationId: listBriefingDrafts
+      parameters:
+        - in: query
+          name: page
+          schema:
+            default: 1
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+        - in: query
+          name: pageSize
+          schema:
+            default: 25
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: direction
+          schema:
+            default: ASC
+            type: string
+            enum:
+              - ASC
+              - DESC
+        - in: query
+          name: sort
+          schema:
+            default: UPDATED_AT
+            type: string
+            enum:
+              - UPDATED_AT
+      responses:
+        "200":
+          description: One page of briefing drafts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BriefingDraft"
+                  page:
+                    type: integer
+                    minimum: 1
+                    maximum: 9007199254740991
+                  pageSize:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalItems:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  totalPages:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalItems
+                  - totalPages
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/briefing-drafts/{draftId}:
+    get:
+      operationId: getBriefingDraft
+      parameters:
+        - in: path
+          name: draftId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "200":
+          description: The briefing draft.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BriefingDraft"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    put:
+      operationId: putBriefingDraft
+      parameters:
+        - in: path
+          name: draftId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BriefingDraftInput"
+      responses:
+        "201":
+          description: Created. The body has the id of the new resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Created"
+        "204":
+          description: Done. No body.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/RevisionConflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteBriefingDraft
+      parameters:
+        - in: path
+          name: draftId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "204":
+          description: Done. No body.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/briefing-drafts/{draftId}/submit:
+    post:
+      operationId: submitBriefingDraft
+      parameters:
+        - in: path
+          name: draftId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "201":
+          description: Created. The body has the id of the new order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Created"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/dashboard-layouts/{breakpoint}:
+    get:
+      operationId: getDashboardLayout
+      parameters:
+        - in: path
+          name: breakpoint
+          schema:
+            type: string
+            enum:
+              - PHONE
+              - TABLET
+              - DESKTOP
+              - WIDE
+          required: true
+      responses:
+        "200":
+          description: The dashboard layout.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardLayout"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    put:
+      operationId: putDashboardLayout
+      parameters:
+        - in: path
+          name: breakpoint
+          schema:
+            type: string
+            enum:
+              - PHONE
+              - TABLET
+              - DESKTOP
+              - WIDE
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardLayoutInput"
+      responses:
+        "204":
+          description: Done. No body.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/notes:
+    get:
+      operationId: listNotes
+      parameters:
+        - in: query
+          name: page
+          schema:
+            default: 1
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+        - in: query
+          name: pageSize
+          schema:
+            default: 25
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: direction
+          schema:
+            default: ASC
+            type: string
+            enum:
+              - ASC
+              - DESC
+        - in: query
+          name: sort
+          schema:
+            default: CREATED_AT
+            type: string
+            enum:
+              - CREATED_AT
+              - UPDATED_AT
+      responses:
+        "200":
+          description: One page of notes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Note"
+                  page:
+                    type: integer
+                    minimum: 1
+                    maximum: 9007199254740991
+                  pageSize:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                  totalItems:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                  totalPages:
+                    type: integer
+                    minimum: 0
+                    maximum: 9007199254740991
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalItems
+                  - totalPages
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/notes/{noteId}:
+    put:
+      operationId: putNote
+      parameters:
+        - in: path
+          name: noteId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: Created. The body has the id of the new resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Created"
+        "204":
+          description: Done. No body.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteNote
+      parameters:
+        - in: path
+          name: noteId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "204":
+          description: Done. No body.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/orders/{orderId}/photos:
+    get:
+      operationId: listPhotos
+      parameters:
+        - in: path
+          name: orderId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "200":
+          description: The photos of the order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Photo"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: uploadPhoto
+      parameters:
+        - in: path
+          name: orderId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PhotoUpload"
+      responses:
+        "201":
+          description: Created. The body has the id of the new resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Created"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/PhotoLimitReached"
+        "413":
+          $ref: "#/components/responses/PhotoTooLarge"
+        "415":
+          $ref: "#/components/responses/PhotoTypeNotAllowed"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/photos/{photoId}/content:
+    get:
+      operationId: getPhotoContent
+      parameters:
+        - in: path
+          name: photoId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "200":
+          description: The bytes of the photo with its media type.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/photos/{photoId}:
+    delete:
+      operationId: deletePhoto
+      parameters:
+        - in: path
+          name: photoId
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+          required: true
+      responses:
+        "204":
+          description: Done. No body.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+components:
+  schemas:
+    CustomerInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          maxLength: 254
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+        - name
+      additionalProperties: false
+    OrderPatch:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - REQUESTED
+            - CONFIRMED
+            - IN_PROGRESS
+            - DELIVERED
+            - CANCELLED
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        shootAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        durationMinutes:
+          type: integer
+          minimum: 15
+          maximum: 1440
+        location:
+          type: string
+          minLength: 1
+          maxLength: 200
+        fee:
+          type: object
+          properties:
+            amountMinor:
+              type: integer
+              minimum: 0
+              maximum: 100000000
+            currency:
+              type: string
+              enum:
+                - EUR
+          required:
+            - amountMinor
+            - currency
+          additionalProperties: false
+      additionalProperties: false
+    BriefingDraftInput:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        currentStep:
+          type: integer
+          minimum: 0
+          maximum: 10
+        values:
+          type: object
+          properties:
+            shootType:
+              type: string
+              enum:
+                - PORTRAIT
+                - WEDDING
+                - EVENT
+                - PRODUCT
+                - REAL_ESTATE
+            customer:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - EXISTING
+                    - NEW
+                customerId:
+                  type: string
+                  format: uuid
+                  pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+                name:
+                  type: string
+                  maxLength: 120
+                email:
+                  type: string
+                  maxLength: 254
+                phone:
+                  type: string
+                  maxLength: 40
+              additionalProperties: false
+            title:
+              type: string
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 0
+              maximum: 1440
+            location:
+              type: string
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            personCount:
+              type: integer
+              minimum: 0
+              maximum: 20
+            guestCount:
+              type: integer
+              minimum: 0
+              maximum: 1000
+            eventName:
+              type: string
+              maxLength: 120
+            attendeeCount:
+              type: integer
+              minimum: 0
+              maximum: 10000
+            productCount:
+              type: integer
+              minimum: 0
+              maximum: 500
+            roomCount:
+              type: integer
+              minimum: 0
+              maximum: 100
+          additionalProperties: false
+      required:
+        - revision
+        - currentStep
+        - values
+      additionalProperties: false
+    DashboardLayoutInput:
+      type: object
+      properties:
+        widgets:
+          maxItems: 24
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+              type:
+                type: string
+                enum:
+                  - UPCOMING_ORDERS
+                  - THIS_WEEK
+                  - NOTES
+                  - NETWORK_SIMULATOR
+              column:
+                type: integer
+                minimum: 0
+                maximum: 11
+              row:
+                type: integer
+                minimum: 0
+                maximum: 99
+              width:
+                type: integer
+                minimum: 1
+                maximum: 12
+              height:
+                type: integer
+                minimum: 1
+                maximum: 12
+            required:
+              - id
+              - type
+              - column
+              - row
+              - width
+              - height
+            additionalProperties: false
+      required:
+        - widgets
+      additionalProperties: false
+    NoteInput:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+        - text
+      additionalProperties: false
+    PhotoUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          contentEncoding: binary
+          minLength: 1
+          maxLength: 5242880
+          anyOf:
+            - contentMediaType: image/jpeg
+            - contentMediaType: image/png
+            - contentMediaType: image/webp
+        width:
+          type: integer
+          minimum: 1
+          maximum: 20000
+        height:
+          type: integer
+          minimum: 1
+          maximum: 20000
+      required:
+        - file
+        - width
+        - height
+    Customer:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          maxLength: 254
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 40
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - name
+        - id
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    Order:
+      oneOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            customerId:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            status:
+              type: string
+              enum:
+                - REQUESTED
+                - CONFIRMED
+                - IN_PROGRESS
+                - DELIVERED
+                - CANCELLED
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            createdAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            updatedAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            shootType:
+              type: string
+              const: PORTRAIT
+            personCount:
+              type: integer
+              minimum: 1
+              maximum: 20
+          required:
+            - id
+            - customerId
+            - status
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - createdAt
+            - updatedAt
+            - shootType
+            - personCount
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            customerId:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            status:
+              type: string
+              enum:
+                - REQUESTED
+                - CONFIRMED
+                - IN_PROGRESS
+                - DELIVERED
+                - CANCELLED
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            createdAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            updatedAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            shootType:
+              type: string
+              const: WEDDING
+            guestCount:
+              type: integer
+              minimum: 1
+              maximum: 1000
+          required:
+            - id
+            - customerId
+            - status
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - createdAt
+            - updatedAt
+            - shootType
+            - guestCount
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            customerId:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            status:
+              type: string
+              enum:
+                - REQUESTED
+                - CONFIRMED
+                - IN_PROGRESS
+                - DELIVERED
+                - CANCELLED
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            createdAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            updatedAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            shootType:
+              type: string
+              const: EVENT
+            eventName:
+              type: string
+              minLength: 1
+              maxLength: 120
+            attendeeCount:
+              type: integer
+              minimum: 1
+              maximum: 10000
+          required:
+            - id
+            - customerId
+            - status
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - createdAt
+            - updatedAt
+            - shootType
+            - eventName
+            - attendeeCount
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            customerId:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            status:
+              type: string
+              enum:
+                - REQUESTED
+                - CONFIRMED
+                - IN_PROGRESS
+                - DELIVERED
+                - CANCELLED
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            createdAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            updatedAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            shootType:
+              type: string
+              const: PRODUCT
+            productCount:
+              type: integer
+              minimum: 1
+              maximum: 500
+          required:
+            - id
+            - customerId
+            - status
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - createdAt
+            - updatedAt
+            - shootType
+            - productCount
+          additionalProperties: false
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            customerId:
+              type: string
+              format: uuid
+              pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+            status:
+              type: string
+              enum:
+                - REQUESTED
+                - CONFIRMED
+                - IN_PROGRESS
+                - DELIVERED
+                - CANCELLED
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            createdAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            updatedAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            shootType:
+              type: string
+              const: REAL_ESTATE
+            roomCount:
+              type: integer
+              minimum: 1
+              maximum: 100
+          required:
+            - id
+            - customerId
+            - status
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - createdAt
+            - updatedAt
+            - shootType
+            - roomCount
+          additionalProperties: false
+      type: object
+    OrderListItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        customerId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        customerName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        status:
+          type: string
+          enum:
+            - REQUESTED
+            - CONFIRMED
+            - IN_PROGRESS
+            - DELIVERED
+            - CANCELLED
+        shootType:
+          type: string
+          enum:
+            - PORTRAIT
+            - WEDDING
+            - EVENT
+            - PRODUCT
+            - REAL_ESTATE
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        shootAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        durationMinutes:
+          type: integer
+          minimum: 15
+          maximum: 1440
+        location:
+          type: string
+          minLength: 1
+          maxLength: 200
+        fee:
+          type: object
+          properties:
+            amountMinor:
+              type: integer
+              minimum: 0
+              maximum: 100000000
+            currency:
+              type: string
+              enum:
+                - EUR
+          required:
+            - amountMinor
+            - currency
+          additionalProperties: false
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - id
+        - customerId
+        - customerName
+        - status
+        - shootType
+        - title
+        - shootAt
+        - durationMinutes
+        - location
+        - fee
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    BriefingDraft:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        revision:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        currentStep:
+          type: integer
+          minimum: 0
+          maximum: 10
+        values:
+          type: object
+          properties:
+            shootType:
+              type: string
+              enum:
+                - PORTRAIT
+                - WEDDING
+                - EVENT
+                - PRODUCT
+                - REAL_ESTATE
+            customer:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - EXISTING
+                    - NEW
+                customerId:
+                  type: string
+                  format: uuid
+                  pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+                name:
+                  type: string
+                  maxLength: 120
+                email:
+                  type: string
+                  maxLength: 254
+                phone:
+                  type: string
+                  maxLength: 40
+              additionalProperties: false
+            title:
+              type: string
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 0
+              maximum: 1440
+            location:
+              type: string
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            personCount:
+              type: integer
+              minimum: 0
+              maximum: 20
+            guestCount:
+              type: integer
+              minimum: 0
+              maximum: 1000
+            eventName:
+              type: string
+              maxLength: 120
+            attendeeCount:
+              type: integer
+              minimum: 0
+              maximum: 10000
+            productCount:
+              type: integer
+              minimum: 0
+              maximum: 500
+            roomCount:
+              type: integer
+              minimum: 0
+              maximum: 100
+          additionalProperties: false
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - id
+        - revision
+        - currentStep
+        - values
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    DashboardLayout:
+      type: object
+      properties:
+        breakpoint:
+          type: string
+          enum:
+            - PHONE
+            - TABLET
+            - DESKTOP
+            - WIDE
+        widgets:
+          maxItems: 24
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+              type:
+                type: string
+                enum:
+                  - UPCOMING_ORDERS
+                  - THIS_WEEK
+                  - NOTES
+                  - NETWORK_SIMULATOR
+              column:
+                type: integer
+                minimum: 0
+                maximum: 11
+              row:
+                type: integer
+                minimum: 0
+                maximum: 99
+              width:
+                type: integer
+                minimum: 1
+                maximum: 12
+              height:
+                type: integer
+                minimum: 1
+                maximum: 12
+            required:
+              - id
+              - type
+              - column
+              - row
+              - width
+              - height
+            additionalProperties: false
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - breakpoint
+        - widgets
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    Note:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - text
+        - id
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    Photo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        orderId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        mediaType:
+          type: string
+          pattern: ^image\/(jpeg|png|webp)$
+        sizeBytes:
+          type: integer
+          minimum: 1
+          maximum: 5242880
+        width:
+          type: integer
+          minimum: 1
+          maximum: 20000
+        height:
+          type: integer
+          minimum: 1
+          maximum: 20000
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - id
+        - orderId
+        - fileName
+        - mediaType
+        - sizeBytes
+        - width
+        - height
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+        errorCode:
+          type: string
+          enum:
+            - NOT_FOUND
+            - INTERNAL_ERROR
+            - VALIDATION_FAILED
+            - REVISION_CONFLICT
+            - PHOTO_TOO_LARGE
+            - PHOTO_TYPE_NOT_ALLOWED
+            - PHOTO_LIMIT_REACHED
+            - SERVICE_UNAVAILABLE
+        invalidParams:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 200
+              code:
+                type: string
+                enum:
+                  - REQUIRED
+                  - TOO_SHORT
+                  - TOO_LONG
+                  - TOO_SMALL
+                  - TOO_LARGE
+                  - INVALID_FORMAT
+                  - INVALID_VALUE
+            required:
+              - name
+              - code
+            additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - errorCode
+      additionalProperties: false
+    DemoStatus:
+      type: object
+      properties:
+        schemaVersion:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - schemaVersion
+        - createdAt
+      additionalProperties: false
+    Created:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+      required:
+        - id
+      additionalProperties: false
+    Briefing:
+      oneOf:
+        - type: object
+          properties:
+            customer:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: EXISTING
+                    customerId:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+                  required:
+                    - kind
+                    - customerId
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+                      maxLength: 120
+                    email:
+                      type: string
+                      maxLength: 254
+                      format: email
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    phone:
+                      type: string
+                      minLength: 1
+                      maxLength: 40
+                    kind:
+                      type: string
+                      const: NEW
+                  required:
+                    - name
+                    - kind
+                  additionalProperties: false
+              type: object
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            shootType:
+              type: string
+              const: PORTRAIT
+            personCount:
+              type: integer
+              minimum: 1
+              maximum: 20
+          required:
+            - customer
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - shootType
+            - personCount
+          additionalProperties: false
+        - type: object
+          properties:
+            customer:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: EXISTING
+                    customerId:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+                  required:
+                    - kind
+                    - customerId
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+                      maxLength: 120
+                    email:
+                      type: string
+                      maxLength: 254
+                      format: email
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    phone:
+                      type: string
+                      minLength: 1
+                      maxLength: 40
+                    kind:
+                      type: string
+                      const: NEW
+                  required:
+                    - name
+                    - kind
+                  additionalProperties: false
+              type: object
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            shootType:
+              type: string
+              const: WEDDING
+            guestCount:
+              type: integer
+              minimum: 1
+              maximum: 1000
+          required:
+            - customer
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - shootType
+            - guestCount
+          additionalProperties: false
+        - type: object
+          properties:
+            customer:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: EXISTING
+                    customerId:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+                  required:
+                    - kind
+                    - customerId
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+                      maxLength: 120
+                    email:
+                      type: string
+                      maxLength: 254
+                      format: email
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    phone:
+                      type: string
+                      minLength: 1
+                      maxLength: 40
+                    kind:
+                      type: string
+                      const: NEW
+                  required:
+                    - name
+                    - kind
+                  additionalProperties: false
+              type: object
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            shootType:
+              type: string
+              const: EVENT
+            eventName:
+              type: string
+              minLength: 1
+              maxLength: 120
+            attendeeCount:
+              type: integer
+              minimum: 1
+              maximum: 10000
+          required:
+            - customer
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - shootType
+            - eventName
+            - attendeeCount
+          additionalProperties: false
+        - type: object
+          properties:
+            customer:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: EXISTING
+                    customerId:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+                  required:
+                    - kind
+                    - customerId
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+                      maxLength: 120
+                    email:
+                      type: string
+                      maxLength: 254
+                      format: email
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    phone:
+                      type: string
+                      minLength: 1
+                      maxLength: 40
+                    kind:
+                      type: string
+                      const: NEW
+                  required:
+                    - name
+                    - kind
+                  additionalProperties: false
+              type: object
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            shootType:
+              type: string
+              const: PRODUCT
+            productCount:
+              type: integer
+              minimum: 1
+              maximum: 500
+          required:
+            - customer
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - shootType
+            - productCount
+          additionalProperties: false
+        - type: object
+          properties:
+            customer:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      const: EXISTING
+                    customerId:
+                      type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$
+                  required:
+                    - kind
+                    - customerId
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+                      maxLength: 120
+                    email:
+                      type: string
+                      maxLength: 254
+                      format: email
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    phone:
+                      type: string
+                      minLength: 1
+                      maxLength: 40
+                    kind:
+                      type: string
+                      const: NEW
+                  required:
+                    - name
+                    - kind
+                  additionalProperties: false
+              type: object
+            title:
+              type: string
+              minLength: 1
+              maxLength: 120
+            shootAt:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            durationMinutes:
+              type: integer
+              minimum: 15
+              maximum: 1440
+            location:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fee:
+              type: object
+              properties:
+                amountMinor:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000000
+                currency:
+                  type: string
+                  enum:
+                    - EUR
+              required:
+                - amountMinor
+                - currency
+              additionalProperties: false
+            notes:
+              type: string
+              maxLength: 2000
+            shootType:
+              type: string
+              const: REAL_ESTATE
+            roomCount:
+              type: integer
+              minimum: 1
+              maximum: 100
+          required:
+            - customer
+            - title
+            - shootAt
+            - durationMinutes
+            - location
+            - fee
+            - shootType
+            - roomCount
+          additionalProperties: false
+      type: object
+  responses:
+    InternalError:
+      description: Unexpected error (INTERNAL_ERROR).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: The network simulator rejected the request (SERVICE_UNAVAILABLE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    BadRequest:
+      description: Invalid input (VALIDATION_FAILED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The resource does not exist (NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    RevisionConflict:
+      description: The draft has a newer revision (REVISION_CONFLICT).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PhotoLimitReached:
+      description: The order has the maximum number of photos (PHOTO_LIMIT_REACHED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PhotoTooLarge:
+      description: The file is too large (PHOTO_TOO_LARGE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PhotoTypeNotAllowed:
+      description: The media type is not allowed (PHOTO_TYPE_NOT_ALLOWED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

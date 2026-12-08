@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DemoStatus, Problem } from '@studio-cockpit/schema';
+import { SCHEMA_VERSION } from '../db/database.ts';
 import { handlers } from '../index.ts';
 import indexSource from '../index.ts?raw';
 import { createServer } from '../node.ts';
@@ -32,7 +33,7 @@ describe('GET /api/status', () => {
 
     expect(response.status).toBe(200);
     const status = DemoStatus.parse(await response.json());
-    expect(status.schemaVersion).toBe(1);
+    expect(status.schemaVersion).toBe(SCHEMA_VERSION);
     expect(status.createdAt).toMatch(/(Z|[+-]\d{2}:\d{2})$/);
     expect(Date.parse(status.createdAt)).toBeGreaterThanOrEqual(before);
     expect(Date.parse(status.createdAt)).toBeLessThanOrEqual(Date.now());

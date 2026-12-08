@@ -20,8 +20,9 @@ Es gibt keine fremden Systeme zur Laufzeit. Keine Daten verlassen den Browser.
 |---|---|---|---|
 | Anwendung (`apps/web`) | React 19, React Router 8, TanStack Query 5, i18next, Vite 8 | Bildschirme, Routen, Texte, HTTP-Client | Mock-API über `fetch` auf `/api/*` |
 | Mock-API (`packages/mock-api`) | MSW 3 im Service Worker (`mockServiceWorker.js`), Handler im Hauptthread | beantwortet `/api/*`, im Dev-Server und im Production-Build | IndexedDB über `idb` |
-| Datenbank | IndexedDB des Browsers, Datenbank `studio-cockpit`, Schema-Version 1 | Daten je Browser | – |
-| Vertrag (`packages/schema`) | Zod 4 | Schemas und Typen der API (ADR 0002) | – |
+| Datenbank | IndexedDB des Browsers, Datenbank `studio-cockpit`, Schema-Version 2 mit den Stores `meta`, `customers`, `orders`, `briefingDrafts`, `dashboardLayouts`, `notes`, `photos`, `photoContents` | Daten je Browser | – |
+| Vertrag (`packages/schema`) | Zod 4 | Schemas und Typen der API (ADR 0002), Endpunkt-Katalog in `src/openapi.ts` | – |
+| Erzeugter Vertrag (`contracts/api/openapi.yaml`) | OpenAPI 3.1.0, erzeugt mit `zod-openapi` und `yaml` durch `make contracts` (Spec 0002) | Vorlage für ein späteres echtes Backend; das Gate `make drift` hält die Datei aktuell | – |
 | Statisches Hosting | Vercel | liefert `apps/web/dist` aus, Rewrite aller Pfade ohne Datei auf `index.html` | – |
 
 Ablauf einer Anfrage: Ein Bildschirm liest über TanStack Query. `getJson`
@@ -44,7 +45,8 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 | `apps/web/src/api/` | HTTP-Client mit Prüfung gegen das Schema | `packages/schema` |
 | `apps/web/src/i18n/` | i18n-Instanz, Texte je Feature über `import.meta.glob` | – |
 | `packages/mock-api/src/<feature>/` | `handlers.ts`, Datenzugriff und Tests eines Features | `db`, `platform`, `packages/schema` |
-| `packages/mock-api/src/db/` | Schema der IndexedDB mit Versionsnummer | – |
+| `packages/mock-api/src/db/` | Schema der IndexedDB mit Versionsnummer (`SCHEMA_VERSION` 2), Upgrade-Schritte je Version | `packages/schema` (Typen) |
+| `contracts/api/` | erzeugte OpenAPI-Datei, nie von Hand geändert | erzeugt aus `packages/schema/src/openapi.ts` |
 | `packages/mock-api/src/platform/` | technischer Code ohne Fachbegriffe (Problem Details) | `packages/schema` |
 
 Routen und Handler werden je Feature-Verzeichnis registriert: eine Datei `route.tsx` oder

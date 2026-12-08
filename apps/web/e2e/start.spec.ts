@@ -15,7 +15,7 @@ test('shows the demo status on the start screen', async ({ page }) => {
 
   await expect(page.getByTestId('start-title')).toHaveText('Studio Cockpit');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await expect(page.getByTestId('start-schema-version')).toHaveText('1');
+  await expect(page.getByTestId('start-schema-version')).toHaveText('2');
   const value = await readCreatedAt(page);
   const formatted = await page.evaluate(
     (iso) =>
