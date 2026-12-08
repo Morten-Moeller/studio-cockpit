@@ -1,9 +1,9 @@
 ---
 id: "0004"
 title: Gemeinsame UI-Bausteine
-status: in Arbeit
-risk: medium
-adrs: ["0006", "0007", "0009"]
+status: Review
+risk: high
+adrs: ["0006", "0007", "0009", "0010"]
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
@@ -110,7 +110,14 @@ keine. Die Bausteine rufen keine API auf; der Startbildschirm nutzt `/api/status
 
 ## Risiko
 
-Stufe: medium
+Stufe: high (geändert in der Umsetzung, ADR 0010)
+Begründung der Änderung: Der Lauf von `harness/scripts/risk-level.sh --base origin/main
+--include-working-tree` auf dem Diff ergibt `risk: high`: „keywords: 1 added lines match (token),
+medium raised to high“. Das Skript prüft jede hinzugefügte Zeile zusammen mit ihrem Dateipfad; der
+Pfad `apps/web/src/styles/tokens.css` enthält „token“, darum hebt die eine Zeile
+`--color-backdrop: light-dark(…)` die Stufe. Die Person hat entschieden, mit Stufe high
+weiterzumachen und die Entscheidung in ADR 0010 festzuhalten (Session, 2026-12-08).
+Ursprüngliche Einschätzung:
 Begründung: `harness/scripts/risk-level.sh --files-from <Liste aus Umsetzung> --format text`
 ergibt `risk: medium`: alle Dateien unter `apps/**` (auch Tests und End-to-End-Specs, weil
 `apps/**` medium vor den Mustern für low greift) und `project-rules/frontend.md` sind medium,
@@ -131,8 +138,9 @@ Erwartete Stufe nach dem Lauf auf dem Diff: medium. Trifft ein Schlüsselwort do
 Stufe auf high, und `harness/policies/adr.md`, Bedingung 1, verlangt ein ADR; `/implement` hält
 dann an.
 Gates: G0 und G1 mit der Freigabe dieser Spec. G2 entfällt (`human_gate_for: ""`); der Pull
-Request braucht den Status `verified` auf dem Head. Reviews: Code und Sicherheit (medium).
-ADR nötig: nein, weil die Stufe medium ist (Bedingung 1 trifft nicht zu), keine Abhängigkeit,
+Request braucht den Status `verified` auf dem Head. Reviews: Code und Sicherheit (medium); mit
+Stufe high zusätzlich Architektur.
+ADR nötig: ja, ADR 0010 (Bedingung 1, Stufe high). Ursprünglich: nein, weil die Stufe medium ist (Bedingung 1 trifft nicht zu), keine Abhängigkeit,
 kein Framework und kein Contract hinzukommt (Bedingungen 2 und 3) und die Spec bestehenden
 Entscheidungen folgt: ADR 0007 (UI SDK ohne `web.css`, Bausteine in `apps/web/src/ui/`, Features
 importieren nur von dort; Drawer aus dem UI SDK statt eigenem HTML, wie ADR 0007 offen ließ),
@@ -274,6 +282,10 @@ Contracts: keine neu zu erzeugen.
 - [x] Die Tabelle Areas in `project-rules/testing.md` nennt `apps/web/src/ui/` nicht; die Datei
   gehört in dieser Welle Spec 0005. → Spec 0005 nimmt `apps/web/src/ui/` in die Tabelle Areas auf.
   (Session, 2026-12-08, Abgleich der Welle)
+- [x] Der Lauf von `risk-level.sh` auf dem Diff ergibt high statt medium, weil das Skript den
+  Dateipfad `tokens.css` beim Abgleich der Schlüsselwörter mitzählt. Weiter mit Stufe high und
+  einem ADR, oder den Hintergrund mit `color-mix()` ohne Zeile in `tokens.css` bauen? → Weiter mit
+  Stufe high, ADR 0010 mit Status `accepted`; `color-mix()` verworfen. (Morten Möller, 2026-12-08)
 - [x] Die Werte unter „Entscheidungen“ (Farbe des Hintergrunds hinter Dialog und Drawer,
   Dauer einer Meldung 6 s, Größen von Drawer und Dialog) sind ein Vorschlag. Übernehmen oder
   eigene Werte nennen? Empfehlung: übernehmen. → Übernehmen. (Morten Möller, 2026-12-08)
