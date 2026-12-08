@@ -5,7 +5,10 @@ import { I18nextProvider } from 'react-i18next';
 import { RouterProvider } from 'react-router/dom';
 import { createAppRouter } from './app/router.tsx';
 import { UnsupportedBrowserScreen } from './app/UnsupportedBrowserScreen.tsx';
-import { createI18n, detectLanguage } from './i18n/i18n.ts';
+import { createI18n, initialLanguage, readStoredLanguage } from './i18n/i18n.ts';
+import { applyColorScheme, readColorScheme } from './shell/colorScheme.ts';
+import './styles/tokens.css';
+import './styles/global.css';
 
 async function startMockApi(): Promise<boolean> {
   try {
@@ -19,9 +22,10 @@ async function startMockApi(): Promise<boolean> {
 }
 
 async function start(): Promise<void> {
-  const language = detectLanguage(navigator.languages);
+  const language = initialLanguage(readStoredLanguage(), navigator.languages);
   const i18n = await createI18n(language);
   document.documentElement.lang = language;
+  applyColorScheme(readColorScheme());
 
   const container = document.getElementById('root');
   if (container === null) {

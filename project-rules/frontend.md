@@ -1,5 +1,5 @@
 ---
-sources: [apps/web/package.json, apps/web/vite.config.ts, apps/web/src/main.tsx, apps/web/src/app/router.tsx, apps/web/src/i18n/i18n.ts, apps/web/src/api/http.ts, eslint.config.js, tsconfig.base.json, scripts/check-messages.ts]
+sources: [apps/web/package.json, apps/web/vite.config.ts, apps/web/src/main.tsx, apps/web/src/app/router.tsx, apps/web/src/i18n/i18n.ts, apps/web/src/api/http.ts, apps/web/src/shell/AppShell.tsx, apps/web/src/shell/navigation.ts, apps/web/src/shell/colorScheme.ts, apps/web/src/i18n/format.ts, apps/web/src/styles/tokens.css, eslint.config.js, tsconfig.base.json, scripts/check-messages.ts]
 ---
 
 # Frontend rules
@@ -25,10 +25,21 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   `apps/web/src/app/router.tsx` collects these files with `import.meta.glob`. No central file
   names a feature (geprüft: `apps/web/src/app/router.test.tsx`).
 - `apps/web/src/app/` has the router and the screen "Seite nicht gefunden". `apps/web/src/api/`
-  has the HTTP client. `apps/web/src/i18n/` has the i18n setup.
+  has the HTTP client. `apps/web/src/i18n/` has the i18n setup and the format functions.
+  `apps/web/src/shell/` has the app shell: the layout route around every feature route and the
+  screen "Seite nicht gefunden", the navigation, the language select and the colour scheme
+  select. `apps/web/src/styles/` has `tokens.css` and `global.css`, imported once in `main.tsx`.
+- A navigation entry is the export `navigation: NavigationEntry` (`path`, `namespace`,
+  `labelKey`, `icon`, `order`) in the `route.tsx` of the feature. `router.tsx` collects it with
+  the same `import.meta.glob`; the shell sorts the entries by `order` (geprüft:
+  `apps/web/src/app/router.test.tsx`). The icon is an inline SVG with `aria-hidden` in the feature
+  directory.
+- Screens render no `<main>`; the shell owns the one `<main>` (`UnsupportedBrowserScreen` is
+  outside the router and keeps its own).
 - Shared UI parts go to `apps/web/src/ui/` (Spec 0004). Feature code imports UI parts from there,
   not from `@ui-sdk/react` (ADR 0007).
-- Import direction: `features` → `ui`, `api`, `i18n` → packages. A feature does not import another
+- Import direction: `app` → `shell` → `i18n`; `features` → `ui`, `api`, `i18n` → packages. A
+  feature imports only the type `NavigationEntry` from `shell`. A feature does not import another
   feature. `app` imports features only through `import.meta.glob`. The packages do not import
   `apps/web` (geprüft: eslint `no-restricted-imports`).
 - Import paths name the file extension (`./StartScreen.tsx`).
@@ -38,7 +49,11 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - Server state: TanStack Query 5. One `QueryClient`, created in `main.tsx`. A query key starts
   with the resource name (`['status']`). A write invalidates the query keys it changes (A7.2).
 - Client state: filters, sorting, page and tabs are in the URL. Language and colour scheme are the
-  only state of the whole application (Spec 0003). Everything else is local component state. No
+  only state of the whole application (Spec 0003). Both are in `localStorage`
+  (`studio-cockpit.language`, `studio-cockpit.color-scheme`), not in the API and not in
+  IndexedDB; `main.tsx` applies both before the first render. The language is in the i18n
+  instance and `lang` on `<html>` (`changeLanguage` in `i18n.ts`), the colour scheme in
+  `data-color-scheme` on `<html>` (`colorScheme.ts`). Everything else is local component state. No
   global store (ADR 0006).
 - API client: `getJson` in `apps/web/src/api/http.ts`. Every response is checked against a Zod
   schema from `@studio-cockpit/schema` before it reaches the query cache. An error response
@@ -53,19 +68,27 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - Component library: UI SDK (`@ui-sdk/react`, `@ui-sdk/core`), pinned to an exact version.
   `@ui-sdk/core/web.css` is not used. Design tokens: Spec 0003. Token values are the design
   decision of the person; report, do not change, unless a design specification names the value.
-- Styling: CSS Modules with CSS variables from the design tokens (Spec 0003). Until then screens
-  have no styling.
+- Styling: CSS Modules with CSS variables from `apps/web/src/styles/tokens.css`. Colour values
+  are only in `tokens.css`, as `light-dark()` pairs; no other CSS file has hex, `rgb()` or
+  `hsl()` values (geprüft: `apps/web/src/styles/tokens.test.ts`, also the contrast of WCAG 2.2
+  AA). Controls are at least `var(--size-target)` large (24 px, 44 px with `pointer: coarse`).
+  Transitions use `var(--motion-duration)` (0 ms with `prefers-reduced-motion: reduce`).
+- Navigation forms by width: bottom bar below 600 px, rail from 600 to 1279 px, sidebar from
+  1280 px.
 - i18n: `i18next` with `react-i18next`. Texts are in
   `apps/web/src/features/<feature>/messages/de.json` and `en.json`; the namespace is the feature
-  directory (`useTranslation('start')`), `app` for `apps/web/src/app/`. A new text gets both
+  directory (`useTranslation('start')`), `app` for `apps/web/src/app/`, `shell` for
+  `apps/web/src/shell/`. A new text gets both
   languages in the same change. A key is used only in the directory that has its `messages/`.
   - No text in JSX (geprüft: eslint `no-restricted-syntax`).
   - No missing and no unused key (geprüft: `scripts/check-messages.ts` in `make lint`).
-- Dates, numbers and currency: `Intl` with `i18n.language`.
+- Dates, numbers and currency: `formatDate`, `formatDateTime`, `formatNumber` and
+  `formatCurrency` from `apps/web/src/i18n/format.ts`, in components through `useFormat()`. A
+  feature does not call `Intl` (geprüft: `apps/web/src/i18n/format.test.ts`).
 - Accessibility: keyboard reachable, labelled controls (geprüft: eslint `jsx-a11y` strict).
   Findings on colour values are reported, not fixed.
 - Elements that end-to-end tests drive have a `data-testid` with the feature name as prefix
-  (`start-retry`).
+  (`start-retry`), `shell-` in `apps/web/src/shell/`.
 
 ## Quality
 

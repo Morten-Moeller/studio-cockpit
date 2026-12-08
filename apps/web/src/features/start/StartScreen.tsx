@@ -2,9 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { DemoStatus } from '@studio-cockpit/schema';
 import { getJson } from '../../api/http.ts';
+import { useFormat } from '../../i18n/format.ts';
 
 export function StartScreen() {
-  const { t, i18n } = useTranslation('start');
+  const { t } = useTranslation('start');
+  const { formatDateTime } = useFormat();
   const status = useQuery({
     queryKey: ['status'],
     queryFn: ({ signal }) => getJson('/api/status', DemoStatus, signal),
@@ -13,7 +15,7 @@ export function StartScreen() {
   const isLoading = status.isPending || (status.isError && status.isFetching);
 
   return (
-    <main data-testid="start-screen">
+    <div data-testid="start-screen">
       <h1 data-testid="start-title">{t('title')}</h1>
       {isLoading ? (
         <p role="status" data-testid="start-loading">
@@ -35,15 +37,12 @@ export function StartScreen() {
             <dt>{t('status.createdAt')}</dt>
             <dd>
               <time dateTime={status.data.createdAt} data-testid="start-created-at">
-                {new Intl.DateTimeFormat(i18n.language, {
-                  dateStyle: 'medium',
-                  timeStyle: 'medium',
-                }).format(new Date(status.data.createdAt))}
+                {formatDateTime(status.data.createdAt)}
               </time>
             </dd>
           </dl>
         </section>
       )}
-    </main>
+    </div>
   );
 }
