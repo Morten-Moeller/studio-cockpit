@@ -13,3 +13,4 @@ Wann ein ADR nötig ist: `harness/policies/adr.md`. Format MADR aus `0000-templa
 | 0006 | Serverdaten in TanStack Query, Ansichtszustand in der URL, kein globaler Store | accepted | 2026-12-07 |
 | 0007 | UI-Bausteine mit dem UI SDK und eigenem Styling | accepted | 2026-12-07 |
 | 0008 | Drag & drop mit dnd-kit und eigenem Raster | accepted | 2026-12-07 |
+| 0009 | Design-Tokens, App-Shell und Einstellungen im Browser | accepted | 2026-12-08 |

@@ -3,7 +3,7 @@ id: "0003"
 title: Design-Tokens und App-Shell
 status: Review
 risk: high
-adrs: []
+adrs: ["0006", "0007", "0009"]
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
@@ -105,8 +105,11 @@ Einstufung mit `--files-from` prüfte keine Schlüsselwörter.
 Gates: G0 und G1 mit der Freigabe dieser Spec. G2 entfällt (`human_gate_for: ""`); der Pull
 Request merged auf die Nachweise der Maschine und braucht dafür den Status `verified` auf dem
 Head. Reviews: Code, Sicherheit und Architektur (high).
-ADR nötig: nein, weil die Spec keine Abhängigkeit, kein Framework und keinen Contract einführt
-und bestehenden Entscheidungen folgt: ADR 0006 (Sprache und Farbschema als einziger Zustand der
+ADR nötig: ja, wegen der Stufe high (`harness/policies/adr.md`, Bedingung 1):
+`docs/adr/0009-design-tokens-app-shell-einstellungen.md` hält die drei Entscheidungen (Tokens mit
+`light-dark()`, Navigationseintrag je Feature, Einstellungen in `localStorage`) mit ihren
+Alternativen fest. Die Spec führt keine Abhängigkeit, kein Framework und keinen Contract ein
+und folgt bestehenden Entscheidungen: ADR 0006 (Sprache und Farbschema als einziger Zustand der
 ganzen Anwendung, kein Store), ADR 0007 (CSS Modules mit CSS-Variablen, kein `web.css`), die
 Registrierung je Feature-Verzeichnis aus Spec 0001. Keine Abweichung von `harness/architecture.md`
 oder `harness/testing.md`; A7.4 wird mit den Tokens erst erfüllt. Dass Features den Typ
@@ -194,6 +197,8 @@ Dateien:
 - `project-rules/frontend.md`: ändern, Module `shell` und `styles`, Importrichtung, Tokens, Navigationseintrag, `localStorage`-Schlüssel, Formatfunktionen statt `Intl` im Feature
 - `project-rules/testing.md`: ändern, Tabelle Areas nennt `apps/web/src/shell/` und `apps/web/src/styles/`
 - `docs/specs/0003-design-tokens-und-app-shell.md`: neu
+- `docs/adr/0009-design-tokens-app-shell-einstellungen.md`: neu, ADR zu Tokens, Navigationseintrag und Einstellungen
+- `docs/adr/README.md`: ändern, Zeile für ADR 0009
 
 Schritte:
 
@@ -250,6 +255,9 @@ Contracts: keine neu zu erzeugen.
   weitermachen; Review mit Architektur. `apps/web/src/shell/classNames.ts` ist ein Helfer neben
   geplanten Dateien; `project-rules/testing.md` (Areas) nennt `shell` und `styles`. (Morten
   Möller, 2026-12-08)
+- [x] Stufe high verlangt ein ADR (`harness/policies/adr.md`, Bedingung 1). ADR schreiben oder
+  ohne ADR weiter? → ADR 0009 „Design-Tokens, App-Shell und Einstellungen im Browser“ mit den drei
+  Entscheidungen und ihren Alternativen, Status `accepted`. (Morten Möller, 2026-12-08)
 
 ## Verifikationsplan
 
