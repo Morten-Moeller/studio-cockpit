@@ -9,5 +9,8 @@
     "heading": "Demo status",
     "schemaVersion": "Schema version",
     "createdAt": "Created at"
+  },
+  "navigation": {
+    "label": "Home"
   }
 }

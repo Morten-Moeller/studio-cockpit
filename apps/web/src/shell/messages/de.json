@@ -1,0 +1,18 @@
+{
+  "appName": "Studio Cockpit",
+  "skipLink": "Zum Inhalt springen",
+  "navigation": {
+    "label": "Hauptnavigation"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "colorScheme": {
+    "label": "Farbschema",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  }
+}

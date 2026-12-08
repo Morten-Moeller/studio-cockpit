@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: light-dark(#f7f7f5, #121417);
+  --color-surface: light-dark(#ffffff, #1b1e23);
+  --color-text: light-dark(#1b1d21, #eceef1);
+  --color-text-muted: light-dark(#5b616b, #a3a9b3);
+  --color-border: light-dark(#d4d6da, #343941);
+  --color-border-strong: light-dark(#80868f, #7a818c);
+  --color-accent: light-dark(#2f5bd3, #8fb0ff);
+  --color-accent-soft: light-dark(#e3eafc, #24304d);
+  --color-on-accent: light-dark(#ffffff, #0f1830);
+  --color-danger: light-dark(#b42318, #ff8a7a);
+  --color-focus: light-dark(#2f5bd3, #8fb0ff);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --font-family: system-ui, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --font-weight-normal: 400;
+  --font-weight-bold: 600;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --focus-ring-width: 2px;
+  --motion-duration: 150ms;
+
+  --size-target: 24px;
+  --size-rail: 5.5rem;
+  --size-sidebar: 15rem;
+  --size-bottom-bar: 4rem;
+}
+
+:root[data-color-scheme='light'] {
+  color-scheme: light;
+}
+
+:root[data-color-scheme='dark'] {
+  color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --size-target: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: 0ms;
+  }
+}

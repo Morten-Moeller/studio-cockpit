@@ -41,7 +41,7 @@ a container) and T3.5 (no command line command for test data).
 | `packages/mock-api/src/<feature>/` | `packages/mock-api/src/<feature>/*.test.ts` | `apps/web/e2e/<feature>.spec.ts` |
 | `packages/mock-api/src/db/`, `packages/mock-api/src/platform/`, `packages/mock-api/src/index.ts` | `packages/mock-api/src/**/*.test.ts` | `apps/web/e2e/*.spec.ts` |
 | `apps/web/src/features/<feature>/` | `apps/web/src/features/<feature>/*.test.tsx` | `apps/web/e2e/<feature>.spec.ts` |
-| `apps/web/src/app/`, `apps/web/src/api/`, `apps/web/src/i18n/`, `apps/web/src/main.tsx` | `apps/web/src/**/*.test.tsx` | `apps/web/e2e/*.spec.ts` |
+| `apps/web/src/app/`, `apps/web/src/api/`, `apps/web/src/i18n/`, `apps/web/src/shell/`, `apps/web/src/styles/`, `apps/web/src/main.tsx` | `apps/web/src/**/*.test.tsx` | `apps/web/e2e/*.spec.ts` |
 
 ## End-to-end
 

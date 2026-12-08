@@ -7,6 +7,8 @@ export type Language = (typeof LANGUAGES)[number];
 
 export const FALLBACK_LANGUAGE: Language = 'de';
 
+export const LANGUAGE_STORAGE_KEY = 'studio-cockpit.language';
+
 const MESSAGE_PATH = /^\.\.\/(?:features\/)?(.+)\/messages\/([^/]+)\.json$/;
 
 const modules = import.meta.glob<ResourceLanguage>('../**/messages/*.json', {
@@ -37,6 +39,24 @@ export function detectLanguage(preferred: readonly string[]): Language {
     }
   }
   return FALLBACK_LANGUAGE;
+}
+
+export function isLanguage(value: unknown): value is Language {
+  return LANGUAGES.some((language) => language === value);
+}
+
+export function initialLanguage(stored: string | null, preferred: readonly string[]): Language {
+  return isLanguage(stored) ? stored : detectLanguage(preferred);
+}
+
+export function readStoredLanguage(): string | null {
+  return localStorage.getItem(LANGUAGE_STORAGE_KEY);
+}
+
+export async function changeLanguage(instance: i18n, language: Language): Promise<void> {
+  await instance.changeLanguage(language);
+  document.documentElement.lang = language;
+  localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
 }
 
 export async function createI18n(language: Language): Promise<i18n> {

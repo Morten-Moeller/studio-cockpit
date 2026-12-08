@@ -1,8 +1,8 @@
 ---
 id: "0003"
 title: Design-Tokens und App-Shell
-status: approved
-risk: medium
+status: Review
+risk: high
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
@@ -95,14 +95,16 @@ keine. Die Shell ruft keine API auf; Sprache und Farbschema liegen in `localStor
 
 ## Risiko
 
-Stufe: medium
-Begründung: `harness/scripts/risk-level.sh --files-from <Dateiliste> --format text` ergibt
-`risk: medium` über 33 Dateien: alle Dateien unter `apps/**` und `project-rules/frontend.md` sind
-medium, die Spec low. Kein Eskalator greift: kein Manifest,
-kein Lockfile, keine neue Abhängigkeit, keine Schlüsselwörter.
+Stufe: high
+Begründung: `harness/scripts/risk-level.sh --base origin/main --include-working-tree --format
+text` ergibt `risk: high`: alle Dateien unter `apps/**` und `project-rules/**` sind medium, die
+Spec low. Der Eskalator Schlüsselwörter hebt auf high: hinzugefügte Zeilen enthalten „token“ aus
+„Design-Token“, `tokens.css` und `tokens.test.ts`; es geht nicht um Authentifizierung. Kein
+anderer Eskalator greift: kein Manifest, kein Lockfile, keine neue Abhängigkeit. Die erste
+Einstufung mit `--files-from` prüfte keine Schlüsselwörter.
 Gates: G0 und G1 mit der Freigabe dieser Spec. G2 entfällt (`human_gate_for: ""`); der Pull
 Request merged auf die Nachweise der Maschine und braucht dafür den Status `verified` auf dem
-Head. Reviews: Code und Sicherheit (ab medium).
+Head. Reviews: Code, Sicherheit und Architektur (high).
 ADR nötig: nein, weil die Spec keine Abhängigkeit, kein Framework und keinen Contract einführt
 und bestehenden Entscheidungen folgt: ADR 0006 (Sprache und Farbschema als einziger Zustand der
 ganzen Anwendung, kein Store), ADR 0007 (CSS Modules mit CSS-Variablen, kein `web.css`), die
@@ -173,6 +175,7 @@ Dateien:
 - `apps/web/src/shell/ColorSchemeSelect.tsx`: neu, natives `select` für System, Hell, Dunkel
 - `apps/web/src/shell/PreferenceSelect.module.css`: neu, Aussehen beider Auswahlfelder
 - `apps/web/src/shell/colorScheme.ts`: neu, Typ `ColorScheme`, Lesen, Speichern und Anwenden der Wahl
+- `apps/web/src/shell/classNames.ts`: neu, Helfer für Klassennamen aus CSS-Modulen
 - `apps/web/src/shell/messages/de.json`: neu
 - `apps/web/src/shell/messages/en.json`: neu
 - `apps/web/src/i18n/i18n.ts`: ändern, `initialLanguage` (gespeicherte Wahl, Browser, Rückfall) und `changeLanguage` (i18n, `lang` an `<html>`, `localStorage`)
@@ -189,6 +192,7 @@ Dateien:
 - `apps/web/src/features/start/messages/en.json`: ändern, `navigation.label` „Home“
 - `apps/web/e2e/shell.spec.ts`: neu
 - `project-rules/frontend.md`: ändern, Module `shell` und `styles`, Importrichtung, Tokens, Navigationseintrag, `localStorage`-Schlüssel, Formatfunktionen statt `Intl` im Feature
+- `project-rules/testing.md`: ändern, Tabelle Areas nennt `apps/web/src/shell/` und `apps/web/src/styles/`
 - `docs/specs/0003-design-tokens-und-app-shell.md`: neu
 
 Schritte:
@@ -241,6 +245,11 @@ Contracts: keine neu zu erzeugen.
   nachgerechneten Kontrasten. Übernehmen oder eigene Werte nennen? → Übernehmen. (Morten Möller,
   2026-12-08)
 - [x] `docs/architecture/overview.md` ändert auch Spec 0002 derselben Welle. → 0002 behält die Datei; die Module `shell` und `styles` trägt Spec 0004 in die Modultabelle ein. (Session, 2026-12-08, Abgleich wave-check)
+- [x] `risk-level.sh` ergibt mit dem Arbeitsstand high statt medium (Eskalator Schlüsselwörter,
+  „token“ aus Design-Tokens). Mit high weitermachen oder den Ansatz ändern? → Mit high
+  weitermachen; Review mit Architektur. `apps/web/src/shell/classNames.ts` ist ein Helfer neben
+  geplanten Dateien; `project-rules/testing.md` (Areas) nennt `shell` und `styles`. (Morten
+  Möller, 2026-12-08)
 
 ## Verifikationsplan
 
