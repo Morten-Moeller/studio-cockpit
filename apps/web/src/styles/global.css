@@ -31,6 +31,10 @@ body {
   hyphens: auto;
 }
 
+button {
+  hyphens: manual;
+}
+
 h1,
 h2,
 h3 {
