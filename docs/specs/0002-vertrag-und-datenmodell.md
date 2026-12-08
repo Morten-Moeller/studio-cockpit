@@ -1,14 +1,14 @@
 ---
 id: "0002"
 title: Vertrag und Datenmodell
-status: Review
+status: done
 risk: high
 adrs: ["0002", "0003"]
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#7"
+note: alle Kriterien erfüllt
 ---
 
 # Vertrag und Datenmodell
