@@ -1,14 +1,14 @@
 ---
 id: "0006"
 title: Auftragsliste
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#12"
+note: alle Kriterien erfüllt
 ---
 
 # Auftragsliste
