@@ -3,5 +3,12 @@
   "undo": "Rückgängig",
   "retry": "Erneut versuchen",
   "toastRegion": "Benachrichtigungen",
-  "pending": "Wird ausgeführt …"
+  "pending": "Wird ausgeführt …",
+  "shortcut": {
+    "control": "Strg"
+  },
+  "shortcutHelp": {
+    "title": "Tastenkürzel",
+    "empty": "Auf dieser Seite gibt es keine Tastenkürzel."
+  }
 }

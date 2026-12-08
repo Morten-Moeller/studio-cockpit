@@ -122,5 +122,15 @@
       "customerName": "Name",
       "email": "Email"
     }
+  },
+  "statusMenu": {
+    "label": "Change status: {{title}}"
+  },
+  "statusChange": {
+    "done": "“{{title}}”: {{status}}",
+    "failed": "The status of “{{title}}” was not changed."
+  },
+  "shortcuts": {
+    "search": "Search orders"
   }
 }

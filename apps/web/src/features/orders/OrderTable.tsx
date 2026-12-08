@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import type { OrderListItem, OrderSort, SortDirection } from '@studio-cockpit/schema';
+import type { OrderListItem, OrderSort, OrderStatus, SortDirection } from '@studio-cockpit/schema';
 import { useFormat } from '../../i18n/format.ts';
 import { classNames } from '../../ui/classNames.ts';
 import { SHOOT_TYPE_KEYS, STATUS_KEYS } from './orderLabels.ts';
+import { OrderStatusMenu } from './OrderStatusMenu.tsx';
 import styles from './OrderTable.module.css';
+import { primaryNextStatus } from './statusTransitions.ts';
 import { useOrderVirtualizer } from './useOrderVirtualizer.ts';
+import { useSwipeAction } from './useSwipeAction.ts';
 
 const ROW_HEIGHT = 56;
 
@@ -20,6 +23,21 @@ export interface OrderListViewProps {
   focusOrderId: string | undefined;
   onFocused: () => void;
   onSort: (sort: OrderSort) => void;
+  isTouch: boolean;
+  pendingOrderIds: readonly string[];
+  onStatusChange: (item: OrderListItem, status: OrderStatus) => void;
+}
+
+export interface OrderRowProps {
+  item: OrderListItem;
+  index: number;
+  start: number;
+  measure: (element: Element | null) => void;
+  linkSearch: string;
+  isSelected: boolean;
+  isPending: boolean;
+  isTouch: boolean;
+  onStatusChange: (item: OrderListItem, status: OrderStatus) => void;
 }
 
 interface SortableColumn {
@@ -42,6 +60,105 @@ function ariaSort(isActive: boolean, direction: SortDirection) {
   return direction === 'ASC' ? 'ascending' : 'descending';
 }
 
+function OrderRow({
+  item,
+  index,
+  start,
+  measure,
+  linkSearch,
+  isSelected,
+  isPending,
+  isTouch,
+  onStatusChange,
+}: OrderRowProps) {
+  const { t } = useTranslation('orders');
+  const { formatDateTime, formatCurrency } = useFormat();
+  const primary = primaryNextStatus(item.status);
+  const swipe = useSwipeAction({
+    enabled: isTouch && primary !== undefined,
+    onCommit: () => {
+      if (primary !== undefined) {
+        onStatusChange(item, primary);
+      }
+    },
+  });
+
+  return (
+    <div
+      ref={measure}
+      role="row"
+      aria-rowindex={index + 2}
+      aria-current={isSelected ? 'true' : undefined}
+      aria-busy={isPending ? 'true' : undefined}
+      data-index={index}
+      data-status={item.status}
+      data-fee={item.fee.amountMinor}
+      data-customer-id={item.customerId}
+      data-shoot-at={item.shootAt}
+      data-swiping={swipe.isSwiping ? 'true' : undefined}
+      className={classNames(
+        styles.row,
+        styles.bodyRow,
+        swipe.handlers === undefined ? undefined : styles.swipe,
+      )}
+      style={{ transform: `translateY(${start}px)`, ...swipe.style }}
+      data-testid="orders-row"
+      {...swipe.handlers}
+    >
+      <div role="cell" className={styles.cell}>
+        <time dateTime={item.shootAt}>{formatDateTime(item.shootAt)}</time>
+      </div>
+      <div role="cell" className={styles.cell}>
+        <Link
+          to={{ pathname: `/auftraege/${item.id}`, search: linkSearch }}
+          className={styles.rowLink}
+          data-order-link={item.id}
+          data-testid="orders-row-link"
+        >
+          {item.title}
+        </Link>
+      </div>
+      <div role="cell" className={styles.cell} data-testid="orders-row-customer">
+        {item.customerName}
+      </div>
+      <div role="cell" className={classNames(styles.cell, styles.statusCell)}>
+        <span className={styles.statusText} data-testid="orders-row-status">
+          {t(STATUS_KEYS[item.status])}
+        </span>
+        <OrderStatusMenu
+          title={item.title}
+          status={item.status}
+          onChange={(status) => onStatusChange(item, status)}
+        />
+      </div>
+      <div
+        role="cell"
+        className={classNames(styles.cell, styles.number)}
+        data-testid="orders-row-fee"
+      >
+        {formatCurrency(item.fee)}
+      </div>
+      <div role="cell" className={classNames(styles.cell, styles.wideOnly)}>
+        {t(SHOOT_TYPE_KEYS[item.shootType])}
+      </div>
+      <div
+        role="cell"
+        className={classNames(styles.cell, styles.wideOnly)}
+        data-testid="orders-row-location"
+      >
+        {item.location}
+      </div>
+      {swipe.offset === 0 || primary === undefined ? null : (
+        <div className={styles.swipeAction} aria-hidden="true">
+          <span className={styles.swipeLabel} data-testid="orders-swipe-label">
+            {t(STATUS_KEYS[primary])}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function OrderTable({
   items,
   sort,
@@ -53,9 +170,11 @@ export function OrderTable({
   focusOrderId,
   onFocused,
   onSort,
+  isTouch,
+  pendingOrderIds,
+  onStatusChange,
 }: OrderListViewProps) {
   const { t } = useTranslation('orders');
-  const { formatDateTime, formatCurrency } = useFormat();
   const { scrollRef, virtualizer } = useOrderVirtualizer({
     items,
     estimateSize: ROW_HEIGHT,
@@ -116,58 +235,18 @@ export function OrderTable({
               return null;
             }
             return (
-              <div
+              <OrderRow
                 key={virtualItem.key}
-                ref={virtualizer.measureElement}
-                role="row"
-                aria-rowindex={virtualItem.index + 2}
-                aria-current={item.id === selectedId ? 'true' : undefined}
-                data-index={virtualItem.index}
-                data-status={item.status}
-                data-fee={item.fee.amountMinor}
-                data-customer-id={item.customerId}
-                data-shoot-at={item.shootAt}
-                className={classNames(styles.row, styles.bodyRow)}
-                style={{ transform: `translateY(${virtualItem.start}px)` }}
-                data-testid="orders-row"
-              >
-                <div role="cell" className={styles.cell}>
-                  <time dateTime={item.shootAt}>{formatDateTime(item.shootAt)}</time>
-                </div>
-                <div role="cell" className={styles.cell}>
-                  <Link
-                    to={{ pathname: `/auftraege/${item.id}`, search: linkSearch }}
-                    className={styles.rowLink}
-                    data-order-link={item.id}
-                    data-testid="orders-row-link"
-                  >
-                    {item.title}
-                  </Link>
-                </div>
-                <div role="cell" className={styles.cell} data-testid="orders-row-customer">
-                  {item.customerName}
-                </div>
-                <div role="cell" className={styles.cell} data-testid="orders-row-status">
-                  {t(STATUS_KEYS[item.status])}
-                </div>
-                <div
-                  role="cell"
-                  className={classNames(styles.cell, styles.number)}
-                  data-testid="orders-row-fee"
-                >
-                  {formatCurrency(item.fee)}
-                </div>
-                <div role="cell" className={classNames(styles.cell, styles.wideOnly)}>
-                  {t(SHOOT_TYPE_KEYS[item.shootType])}
-                </div>
-                <div
-                  role="cell"
-                  className={classNames(styles.cell, styles.wideOnly)}
-                  data-testid="orders-row-location"
-                >
-                  {item.location}
-                </div>
-              </div>
+                item={item}
+                index={virtualItem.index}
+                start={virtualItem.start}
+                measure={virtualizer.measureElement}
+                linkSearch={linkSearch}
+                isSelected={item.id === selectedId}
+                isPending={pendingOrderIds.includes(item.id)}
+                isTouch={isTouch}
+                onStatusChange={onStatusChange}
+              />
             );
           })}
         </div>

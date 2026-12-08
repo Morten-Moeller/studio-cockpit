@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OrderSort, SEARCH_TEXT_MAX, SortDirection, type Customer } from '@studio-cockpit/schema';
 import { useFormat } from '../../i18n/format.ts';
@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button.tsx';
 import { CloseIcon } from '../../ui/CloseIcon.tsx';
 import { Drawer } from '../../ui/Drawer.tsx';
 import { Field } from '../../ui/Field.tsx';
+import { useShortcut } from '../../ui/shortcuts.ts';
 import { startOfDay, type ListState } from './listState.ts';
 import { OrderFilters, type FilterChange } from './OrderFilters.tsx';
 import { DIRECTION_KEYS, SORT_KEYS, STATUS_KEYS } from './orderLabels.ts';
@@ -66,6 +67,8 @@ export function OrderToolbar({
   const { formatDate } = useFormat();
   const sortId = useId();
   const directionId = useId();
+  const searchRef = useRef<HTMLInputElement>(null);
+  useShortcut('/', () => searchRef.current?.focus(), { description: t('shortcuts.search') });
   const [searchText, setSearchText] = useSearchText(state.q, (q) =>
     onChange({ change: { q }, replace: true }),
   );
@@ -114,6 +117,7 @@ export function OrderToolbar({
       <div className={styles.row}>
         <div className={styles.search}>
           <Field
+            ref={searchRef}
             name="q"
             type="search"
             label={t('search.label')}

@@ -14,5 +14,18 @@
     "system": "System",
     "light": "Hell",
     "dark": "Dunkel"
+  },
+  "palette": {
+    "open": "Suchen",
+    "title": "Befehlspalette",
+    "input": "Befehl oder Seite suchen",
+    "empty": "Kein Befehl gefunden.",
+    "goTo": "Gehe zu {{label}}",
+    "search": "{{label}} durchsuchen: „{{text}}“",
+    "shortcuts": "Tastenkürzel anzeigen"
+  },
+  "shortcuts": {
+    "palette": "Befehlspalette öffnen",
+    "help": "Tastenkürzel anzeigen"
   }
 }

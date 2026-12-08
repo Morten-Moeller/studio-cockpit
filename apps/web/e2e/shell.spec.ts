@@ -209,6 +209,7 @@ test('gives every control of the shell the minimum target size', async ({ page }
     page.getByTestId('shell-skip-link'),
     page.getByTestId('shell-language'),
     page.getByTestId('shell-color-scheme'),
+    page.getByTestId('shell-command-open'),
     ...(await page.getByTestId('shell-nav-link').all()),
   ];
   for (const control of controls) {
@@ -234,8 +235,9 @@ test('moves the focus to the content with the skip link', async ({ page }) => {
 
 test('reaches every control of the shell with the keyboard', async ({ page }) => {
   await openShell(page);
-  const expected = ['shell-language', 'shell-color-scheme', 'shell-nav-link'];
+  const expected = ['shell-language', 'shell-color-scheme', 'shell-command-open', 'shell-nav-link'];
   const outlines = new Map<string, string>();
+  const order: string[] = [];
 
   for (let step = 0; step < 20 && outlines.size < expected.length; step += 1) {
     await page.keyboard.press('Tab');
@@ -249,8 +251,9 @@ test('reaches every control of the shell with the keyboard', async ({ page }) =>
           };
     });
     if (focused?.testId !== null && focused?.testId !== undefined) {
-      if (expected.includes(focused.testId)) {
+      if (expected.includes(focused.testId) && !outlines.has(focused.testId)) {
         outlines.set(focused.testId, focused.outlineStyle);
+        order.push(focused.testId);
       }
     }
   }
@@ -259,6 +262,7 @@ test('reaches every control of the shell with the keyboard', async ({ page }) =>
     expect(outlines.get(testId)).toBeDefined();
     expect(outlines.get(testId)).not.toBe('none');
   }
+  expect(order.indexOf('shell-command-open')).toBe(order.indexOf('shell-color-scheme') + 1);
 });
 
 test('switches off transitions for reduced motion', async ({ page }) => {

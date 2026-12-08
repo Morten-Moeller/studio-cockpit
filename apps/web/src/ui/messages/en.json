@@ -3,5 +3,12 @@
   "undo": "Undo",
   "retry": "Try again",
   "toastRegion": "Notifications",
-  "pending": "Working …"
+  "pending": "Working …",
+  "shortcut": {
+    "control": "Ctrl"
+  },
+  "shortcutHelp": {
+    "title": "Keyboard shortcuts",
+    "empty": "No keyboard shortcuts on this page."
+  }
 }

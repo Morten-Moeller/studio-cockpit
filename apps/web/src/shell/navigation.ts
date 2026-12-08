@@ -6,4 +6,5 @@ export interface NavigationEntry {
   labelKey: string;
   icon: ComponentType;
   order: number;
+  searchParam?: string;
 }
