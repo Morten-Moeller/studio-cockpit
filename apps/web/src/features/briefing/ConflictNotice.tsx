@@ -23,7 +23,7 @@ export function ConflictNotice({ isReady, onLoad, onKeep }: ConflictNoticeProps)
         >
           {t('conflict.load')}
         </Button>
-        <Button disabled={!isReady} onClick={onKeep} data-testid="briefing-conflict-keep">
+        <Button onClick={onKeep} data-testid="briefing-conflict-keep">
           {t('conflict.keep')}
         </Button>
       </div>

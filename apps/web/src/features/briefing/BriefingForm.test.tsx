@@ -211,6 +211,36 @@ describe('autosave', () => {
     expect(puts[0]?.values).toEqual({ shootType: 'PORTRAIT', notes: 'Blumen' });
     expect(saveStatus().textContent).toBe('Nicht gespeichert');
   });
+
+  it('shows the draft as saved again when a failed change is undone', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    const draftId = await createDraft({ title: 'Bewerbung' }, 2);
+    server.use(
+      http.put(draftPath(draftId), () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Service Unavailable',
+            status: 503,
+            errorCode: 'SERVICE_UNAVAILABLE',
+          },
+          { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    );
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await renderBriefing(draftId);
+    const title = screen.getByTestId('briefing-field-title');
+
+    await user.type(title, 'x');
+    await act(() => vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS));
+    await waitFor(() => expect(saveStatus().textContent).toBe('Nicht gespeichert'));
+    await user.type(title, '{Backspace}');
+    await act(() => vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS));
+
+    await waitFor(() => expect(saveStatus().textContent).toBe('Gespeichert'));
+    expect(screen.queryByTestId('briefing-save-retry')).toBeNull();
+  });
 });
 
 describe('server errors', () => {

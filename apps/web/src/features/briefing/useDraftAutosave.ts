@@ -112,9 +112,13 @@ export function useDraftAutosave({ draft, onSaved }: UseDraftAutosaveOptions): D
     (payload: DraftPayload): Promise<boolean> => {
       const key = serializePayload(payload);
       if (key === queuedRef.current) {
-        return runningRef.current > 0
-          ? lastSaveRef.current
-          : Promise.resolve(!failedRef.current && !conflictRef.current);
+        if (runningRef.current > 0) {
+          return lastSaveRef.current;
+        }
+        if (key === savedRef.current) {
+          failedRef.current = false;
+        }
+        return Promise.resolve(!failedRef.current && !conflictRef.current);
       }
       queuedRef.current = key;
       failedRef.current = false;
