@@ -255,6 +255,30 @@ describe('record schemas', () => {
 
     expect(DashboardLayoutInput.safeParse({ widgets }).success).toBe(false);
   });
+
+  it.each([
+    ['past the last column', { column: 8, width: 5 }],
+    ['past the last row', { row: 98, height: 3 }],
+  ])('rejects a widget that ends %s', (_reason, values) => {
+    const widget = { ...WIDGET, id: uuidv7(), ...values };
+
+    expect(DashboardLayoutInput.safeParse({ widgets: [widget] }).success).toBe(false);
+    expect(
+      DashboardLayoutInput.safeParse({
+        widgets: [{ ...WIDGET, id: uuidv7(), column: 8, width: 4 }],
+      }).success,
+    ).toBe(true);
+  });
+
+  it('rejects two widgets with the same id in a layout', () => {
+    const id = uuidv7();
+    const widgets = [
+      { ...WIDGET, id },
+      { ...WIDGET, id, row: 2 },
+    ];
+
+    expect(DashboardLayoutInput.safeParse({ widgets }).success).toBe(false);
+  });
 });
 
 describe('briefing', () => {

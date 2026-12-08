@@ -76,7 +76,8 @@ IndexedDB. `packages/schema` has the Zod schemas of the contract (ADR 0002).
   file by hand.
 - Every list uses `ListQuery` (`page`, `pageSize`, `direction`, `sort`) and answers with `Page`
   (`items`, `page`, `pageSize`, `totalItems`, `totalPages`) from `packages/schema/src/list.ts`
-  (A2.6).
+  (A2.6). Exception: `GET /api/orders/{orderId}/photos` answers `Photo[]` without paging,
+  because an order has at most `PHOTOS_PER_ORDER_MAX` (20) photos (Spec 0002).
 - Validation errors answer 400 `VALIDATION_FAILED` with `invalidParams` (`name`, `code`).
 - Paths start with `/api/`. Field names in camelCase, enum values in UPPER_SNAKE_CASE, times in
   RFC 3339 with an offset (A2.2).

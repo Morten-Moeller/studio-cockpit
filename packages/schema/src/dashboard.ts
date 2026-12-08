@@ -14,26 +14,40 @@ export const WidgetType = z.enum(['UPCOMING_ORDERS', 'THIS_WEEK', 'NOTES', 'NETW
 
 export type WidgetType = z.infer<typeof WidgetType>;
 
-export const WidgetPlacement = z.strictObject({
-  id: Id,
-  type: WidgetType,
-  column: z
-    .number()
-    .int()
-    .min(0)
-    .max(GRID_COLUMNS_MAX - 1),
-  row: z
-    .number()
-    .int()
-    .min(0)
-    .max(GRID_ROWS_MAX - 1),
-  width: z.number().int().min(1).max(WIDGET_SPAN_MAX),
-  height: z.number().int().min(1).max(WIDGET_SPAN_MAX),
-});
+export const WidgetPlacement = z
+  .strictObject({
+    id: Id,
+    type: WidgetType,
+    column: z
+      .number()
+      .int()
+      .min(0)
+      .max(GRID_COLUMNS_MAX - 1),
+    row: z
+      .number()
+      .int()
+      .min(0)
+      .max(GRID_ROWS_MAX - 1),
+    width: z.number().int().min(1).max(WIDGET_SPAN_MAX),
+    height: z.number().int().min(1).max(WIDGET_SPAN_MAX),
+  })
+  .refine((widget) => widget.column + widget.width <= GRID_COLUMNS_MAX, {
+    path: ['width'],
+    message: 'The widget ends after the last column.',
+  })
+  .refine((widget) => widget.row + widget.height <= GRID_ROWS_MAX, {
+    path: ['height'],
+    message: 'The widget ends after the last row.',
+  });
 
 export type WidgetPlacement = z.infer<typeof WidgetPlacement>;
 
-export const Widgets = z.array(WidgetPlacement).max(WIDGETS_PER_LAYOUT_MAX);
+export const Widgets = z
+  .array(WidgetPlacement)
+  .max(WIDGETS_PER_LAYOUT_MAX)
+  .refine((widgets) => new Set(widgets.map((widget) => widget.id)).size === widgets.length, {
+    message: 'Every widget id is unique in a layout.',
+  });
 
 export const DashboardLayoutInput = z.strictObject({
   widgets: Widgets,
