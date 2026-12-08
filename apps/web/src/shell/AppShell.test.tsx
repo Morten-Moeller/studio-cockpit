@@ -32,6 +32,7 @@ async function renderShell(path = '/') {
         children: [
           { path: '/', element: <p data-testid="first-screen" /> },
           { path: '/second', element: <p data-testid="second-screen" /> },
+          { path: '/second/:id', element: <p data-testid="second-detail-screen" /> },
           { path: '/form', element: <input aria-label="Text" data-testid="text-field" /> },
         ],
       },
@@ -69,6 +70,14 @@ describe('AppShell', () => {
     expect(await screen.findByTestId('second-screen')).toBeDefined();
     expect(links[0]?.getAttribute('aria-current')).toBeNull();
     expect(links[1]?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('marks the entry of a nested path as the current page', async () => {
+    await renderShell('/second/42');
+
+    expect(await screen.findByTestId('second-detail-screen')).toBeDefined();
+    const links = screen.getAllByTestId('shell-nav-link');
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page']);
   });
 
   it('renders the content in one main element', async () => {

@@ -25,7 +25,12 @@ export function Navigation({ entries, className }: NavigationProps) {
       <ul className={styles.list}>
         {sorted.map(({ path, namespace, labelKey, icon: Icon }) => (
           <li key={path} className={styles.item}>
-            <NavLink to={path} end className={classNames(styles.link)} data-testid="shell-nav-link">
+            <NavLink
+              to={path}
+              end={path === '/'}
+              className={classNames(styles.link)}
+              data-testid="shell-nav-link"
+            >
               <span className={styles.icon}>
                 <Icon />
               </span>

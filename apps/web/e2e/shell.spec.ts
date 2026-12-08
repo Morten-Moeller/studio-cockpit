@@ -311,3 +311,42 @@ test('switches off transitions for reduced motion', async ({ page }) => {
   await expect.poll(durations).toEqual(expect.arrayContaining(['0s']));
   expect((await durations()).every((duration) => duration === '0s')).toBe(true);
 });
+
+test('keeps the bottom bar outside the scrolled content on the phone', async ({
+  page,
+}, testInfo) => {
+  await openShell(page, '/bausteine');
+  await expect(page.getByTestId('gallery-screen')).toBeVisible();
+  const main = page.getByTestId('shell-main');
+
+  if (FORMS[testInfo.project.name] !== 'bottom-bar') {
+    await expect(main).toHaveCSS('overflow-y', 'visible');
+    return;
+  }
+  await expect(main).toHaveCSS('overflow-y', 'auto');
+  const sizes = await main.evaluate((element) => ({
+    scrollHeight: element.scrollHeight,
+    clientHeight: element.clientHeight,
+  }));
+  expect(sizes.scrollHeight).toBeGreaterThan(sizes.clientHeight);
+
+  await main.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+  const navigation = await boxOf(page.getByTestId('shell-navigation'));
+  expect(navigation.y + navigation.height).toBeCloseTo(viewport.height, 0);
+  const lastBottom = await main.evaluate(
+    (element) => element.lastElementChild?.getBoundingClientRect().bottom ?? Infinity,
+  );
+  expect(lastBottom).toBeLessThanOrEqual(navigation.y + 0.5);
+  expect(overlaps(navigation, await boxOf(page.getByTestId('gallery-drawer-open')))).toBe(false);
+  const scroll = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    scrollY: window.scrollY,
+  }));
+  expect(scroll.scrollWidth).toBeLessThanOrEqual(scroll.innerWidth);
+  expect(scroll.scrollY).toBe(0);
+});

@@ -1,7 +1,7 @@
 ---
 id: "0014"
 title: Barrierefreiheit und Geräte-Matrix
-status: approved
+status: Review
 risk: medium
 adrs: []
 owner: Morten Möller
@@ -216,6 +216,7 @@ Dateien:
 - `apps/web/e2e/accessibility.ts`: neu, `expectNoAxeFindings(page, view)` (AxeBuilder mit den Tags aus A2, Meldung je Befund mit Regel, Ziel, `failureSummary`; `incomplete` als `testInfo.annotations`), `measureTargets(page, minimum)` (Bedienelemente nach Rolle und Element, Radio und Checkbox über ihr `label`, ohne `.visually-hidden`), `walkFocus(page)` (Tab-Gang mit Fokusanzeige und Prüfung über `document.elementFromPoint` gegen `shell-navigation`), `failNotesRead(page)` (Double von `fetch` für `GET /api/notes`)
 - `apps/web/e2e/accessibility.spec.ts`: neu, Tabelle der Ansichten; je Ansicht axe hell und dunkel, Zielgrößen, Tab-Gang (A1 bis A3, A5 bis A7); reduzierte Bewegung mit Gegenprobe (A4); Navigation auf Unterseiten (A9)
 - `apps/web/e2e/long-words.spec.ts`: neu, `test.use({ demoState: 'long-words' })`; je Ansicht ohne Überlagerung in Deutsch und Englisch (Sprache über `shell-language`), Entwurf mit langem Titel über `briefing-new` und `briefing-field-title`, Suche `?q=<langes Wort>` für die Liste (A10, A11)
+- `apps/web/e2e/widget-this-week.spec.ts`: ändern, Fall „arranges the content for the width of the card“ mit der neuen Grenze: unter 30rem untereinander, 30rem bis 40rem zwei Zeilen (4 + 3), ab 40rem eine Zeile (Offene Frage 3)
 - `apps/web/e2e/shell.spec.ts`: ändern, Fall „keeps the bottom bar outside the scrolled content on the phone“ (A8: auf `phone` scrollt `shell-main`, letzter Knoten von `shell-main` nach Scrollen über der Leiste, Seite nicht breiter als das Fenster)
 - `apps/web/src/shell/Navigation.tsx`: ändern, `end={path === '/'}`
 - `apps/web/src/shell/AppShell.test.tsx`: ändern, Fall „marks the entry of a nested path as the current page“ (`/auftraege/<id>`, `/briefing/<id>`, Start nur auf `/`)
@@ -289,6 +290,14 @@ Double von `fetch`, ohne eigenen Zustand. Contracts zu erzeugen: keine.
   Projekt und Sprache; (c) nur Notiz, Entwurfstitel und Suchfeld über die Oberfläche, ohne
   Kunde und Auftrag: Liste, Detail, „Nächste Aufträge“ und „Diese Woche“ bleiben ungeprüft.
   Empfehlung: (a). → (a) Zustand `long-words` in der Mock-API (Morten Möller, 2026-12-08)
+- [x] Woche in „Diese Woche“ gegen den Fall „arranges the content for the width of the card“
+  aus 0009 (`apps/web/e2e/widget-this-week.spec.ts`: ab 30rem alle 7 Tage in einer Zeile; auf
+  `tablet-landscape` und `wide` liegt die Karte über 30rem, das Datum passt nicht in die
+  Spalte). Optionen: (a) zwei Zeilen (4 + 3) von 30rem bis 40rem, 7 Spalten ab
+  `@container (width >= 40rem)`, Fall aus 0009 an die neue Grenze angepasst; (b) eine Zeile mit
+  `overflow-wrap: anywhere` am Datum; (c) Datum ohne Jahr (Änderung in `ThisWeekWidget.tsx`).
+  Empfehlung: (a). → (a), `apps/web/e2e/widget-this-week.spec.ts` kommt zu den Dateien
+  (Morten Möller, 2026-12-08)
 
 ## Verifikationsplan
 
