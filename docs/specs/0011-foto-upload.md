@@ -1,14 +1,14 @@
 ---
 id: "0011"
 title: Foto-Upload am Auftrag
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#17"
+note: alle Kriterien erfüllt
 ---
 
 # Foto-Upload am Auftrag
