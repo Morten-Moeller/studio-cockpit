@@ -1,14 +1,14 @@
 ---
 id: "0009"
 title: Widgets „Nächste Aufträge“ und „Diese Woche“
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: freigegeben in der Session
+pr: "#14"
+note: alle Kriterien erfüllt
 ---
 
 # Widgets „Nächste Aufträge“ und „Diese Woche“
