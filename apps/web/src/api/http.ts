@@ -63,3 +63,18 @@ export async function sendJson(
   });
   await throwOnError(response);
 }
+
+export interface SendFormOptions {
+  body: FormData;
+  signal?: AbortSignal;
+}
+
+export async function sendForm(path: string, { body, signal }: SendFormOptions): Promise<void> {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+    body,
+    ...(signal === undefined ? {} : { signal }),
+  });
+  await throwOnError(response);
+}

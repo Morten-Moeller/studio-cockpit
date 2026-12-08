@@ -1,0 +1,63 @@
+{
+  "heading": "Photos",
+  "count": "{{current}} of {{max}} photos",
+  "loading": "Loading photos",
+  "empty": {
+    "title": "No photos yet",
+    "text": "Drag images onto the area or choose photos."
+  },
+  "error": {
+    "title": "Photos could not be loaded",
+    "text": "Check the connection and try again."
+  },
+  "dropzone": {
+    "hint": "Drag images here: JPEG, PNG or WebP, at most {{max}} photos per order."
+  },
+  "choose": "Choose photos",
+  "camera": "Take photo",
+  "input": {
+    "choose": "Photos to upload",
+    "camera": "Photo from the camera"
+  },
+  "limit": "The limit of {{max}} photos is reached. Delete a photo to upload a new one.",
+  "queue": {
+    "previewAlt": "Preview of {{fileName}}",
+    "label": "Queue",
+    "state": {
+      "waiting": "Waiting",
+      "preparing": "Resizing",
+      "uploading": "Uploading",
+      "error": "Error"
+    },
+    "error": {
+      "type": "File type not allowed (JPEG, PNG, WebP)",
+      "decode": "Image cannot be read",
+      "tooLarge": "File too large",
+      "limit": "At most {{max}} photos per order",
+      "upload": "Upload failed"
+    },
+    "progress": "{{done}} of {{total}} uploaded",
+    "started_one": "Uploading {{count}} photo",
+    "started_other": "Uploading {{count}} photos",
+    "finished_one": "{{count}} photo uploaded",
+    "finished_other": "{{count}} photos uploaded",
+    "retry": "Try again",
+    "dismiss": "Remove",
+    "dismissLabel": "Remove {{fileName}} from the queue"
+  },
+  "item": {
+    "sizeKb": "{{value}} KB",
+    "sizeMb": "{{value}} MB",
+    "dimensions": "{{width}} × {{height}} px",
+    "broken": "Image not available"
+  },
+  "delete": {
+    "trigger": "Delete",
+    "title": "Delete photo?",
+    "description": "“{{fileName}}” will be deleted permanently.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "error": "The photo could not be deleted. Try again.",
+    "done": "Photo deleted"
+  }
+}
