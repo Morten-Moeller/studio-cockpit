@@ -13,6 +13,8 @@ IndexedDB. `packages/schema` has the Zod schemas of the contract (ADR 0002).
 - TypeScript 6.0 on Node.js 26 for tests; the handlers run in the browser.
 - MSW 3: `setupWorker` in the browser (`src/browser.ts`), `setupServer` in Vitest
   (`src/node.ts`).
+- `src/node.ts` also exports `createNetworkSimulator` and `createDemo` (with the type `Demo`) for
+  component tests of `apps/web` against a real `Demo` (Spec 0016). They are only for tests.
 - Database: IndexedDB through `idb`. In Vitest `fake-indexeddb`.
 
 ## Structure

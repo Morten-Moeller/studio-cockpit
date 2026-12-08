@@ -30,7 +30,7 @@ function serviceUnavailable() {
   );
 }
 
-async function renderDashboard(definitions: WidgetDefinitions = new Map()) {
+async function renderScreen(definitions: WidgetDefinitions = new Map()) {
   const i18n = await createI18n('de');
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -41,7 +41,13 @@ async function renderDashboard(definitions: WidgetDefinitions = new Map()) {
       </QueryClientProvider>
     </I18nextProvider>,
   );
+  return queryClient;
+}
+
+async function renderDashboard(definitions: WidgetDefinitions = new Map()) {
+  const queryClient = await renderScreen(definitions);
   await screen.findByTestId('dashboard-grid');
+  return queryClient;
 }
 
 function cardOrder(): string[] {
@@ -234,5 +240,59 @@ describe('DashboardScreen', () => {
     ).toBeDefined();
     expect(screen.getAllByTestId('dashboard-widget-error')).toHaveLength(2);
     expect(cardOrder()).toEqual(TEST_IDS);
+  });
+
+  it('keeps the grid when reading the layout again fails', async () => {
+    const queryClient = await renderDashboard();
+    server.use(http.get(PHONE_PATH, serviceUnavailable));
+
+    await queryClient.refetchQueries();
+
+    await waitFor(() =>
+      expect(queryClient.getQueryState(['dashboard-layouts', 'PHONE'])?.status).toBe('error'),
+    );
+    expect(cardOrder()).toEqual(TEST_IDS);
+    expect(screen.queryByTestId('dashboard-error')).toBeNull();
+    expect(screen.queryByTestId('dashboard-loading')).toBeNull();
+  });
+
+  it('shows the simulator below the error state', async () => {
+    server.use(http.get(PHONE_PATH, serviceUnavailable));
+    const simulator = lazy(() =>
+      Promise.resolve({ default: () => <p data-testid="simulator-content">Simulator</p> }),
+    );
+    await renderScreen(
+      new Map([
+        definition('NETWORK_SIMULATOR', simulator),
+        definition(
+          'NOTES',
+          lazy(() => Promise.resolve({ default: () => null })),
+        ),
+      ]),
+    );
+
+    const error = await screen.findByTestId('dashboard-error');
+    const fallback = screen.getByTestId('dashboard-fallback');
+    expect(error.compareDocumentPosition(fallback) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(fallback).getByRole('heading', { level: 2 }).textContent).toBe(
+      'Netzwerk-Simulator',
+    );
+    expect(await within(fallback).findByTestId('simulator-content')).toBeDefined();
+    expect(screen.queryByTestId('dashboard-grid')).toBeNull();
+  });
+
+  it('shows no fallback without a simulator widget', async () => {
+    server.use(http.get(PHONE_PATH, serviceUnavailable));
+    await renderScreen(
+      new Map([
+        definition(
+          'NOTES',
+          lazy(() => Promise.resolve({ default: () => null })),
+        ),
+      ]),
+    );
+
+    expect(await screen.findByTestId('dashboard-error')).toBeDefined();
+    expect(screen.queryByTestId('dashboard-fallback')).toBeNull();
   });
 });

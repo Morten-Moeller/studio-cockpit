@@ -1,0 +1,23 @@
+{
+  "latency": {
+    "label": "Latenz",
+    "value": "{{value}} ms"
+  },
+  "errorRate": {
+    "label": "Fehlerquote",
+    "value": "{{value}} %"
+  },
+  "offline": {
+    "label": "Offline"
+  },
+  "saveFailed": "Die Einstellung wurde nicht gespeichert.",
+  "reset": {
+    "trigger": "Demo zurücksetzen",
+    "title": "Demo zurücksetzen?",
+    "description": "Aufträge, Kunden, Notizen, Dashboard-Layouts und die Einstellungen des Netzwerk-Simulators kehren in den Anfangszustand zurück. Sprache und Farbschema bleiben.",
+    "confirm": "Zurücksetzen",
+    "cancel": "Abbrechen",
+    "done": "Die Demo wurde zurückgesetzt.",
+    "failed": "Die Demo wurde nicht zurückgesetzt."
+  }
+}

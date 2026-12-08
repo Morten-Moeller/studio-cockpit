@@ -33,6 +33,12 @@ gegen das Schema aus `packages/schema`.
 `apps/web/src/main.tsx` wartet auf den Start des Workers, bevor die Anwendung rendert. So trifft
 keine Anfrage auf das Netz.
 
+Die Steuerung der Demo läuft ohne `fetch`: `startDemo()` gibt das Objekt `Demo`
+(`readNetworkSettings`, `updateNetworkSettings`, `reset`) zurück, `main.tsx` legt es mit
+`DemoProvider` aus `apps/web/src/api/demoContext.tsx` um den Router, das Widget
+„Netzwerk-Simulator“ liest es mit `useDemo()` (ADR 0012). So wirken Einstellungen und
+Zurücksetzen auch bei Offline und Fehlerquote 100 %.
+
 ## Modulgrenzen
 
 Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packages/schema`.
@@ -41,13 +47,13 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 | Modul | Inhalt | Nutzt |
 |---|---|---|
 | `apps/web/src/features/<feature>/` | Bildschirme, `route.tsx`, `messages/`, Tests eines Features | `ui`, `api`, `i18n`, `packages/schema`, aus `shell` nur den Typ `NavigationEntry` |
-| `apps/web/src/features/dashboard/` | Dashboard: Raster, Dashboard-Layout je Geräteklasse, Widget-Registry (`widgetRegistry.ts`, ADR 0011) | wie jedes Feature; Widgets nur über `import.meta.glob` in `widgetRegistry.ts` |
+| `apps/web/src/features/dashboard/` | Dashboard: Raster, Dashboard-Layout je Geräteklasse, Widget-Registry (`widgetRegistry.ts`, ADR 0011), Rückweg-Karte `dashboard-fallback` mit dem Widget des Typs `NETWORK_SIMULATOR` unter dem Fehlerzustand (`FallbackWidget.tsx`, ADR 0012) | wie jedes Feature; Widgets nur über `import.meta.glob` in `widgetRegistry.ts` |
 | `apps/web/src/features/widgets/<widget>/` | ein Widget des Dashboards: `widget.tsx` mit `widget` (`type`, `component` mit `React.lazy`), Inhalt, `messages/`, Tests | wie jedes Feature; nichts aus `dashboard` |
 | `apps/web/src/app/` | Router, Bildschirm „Seite nicht gefunden“ | `shell`, Features nur über `import.meta.glob` |
 | `apps/web/src/shell/` | App-Shell als Layout-Route: Navigation, Sprachauswahl, Auswahl des Farbschemas, Region der Meldungen | `ui`, `i18n` |
 | `apps/web/src/styles/` | CSS-Variablen in hellem und dunklem Farbschema (`light-dark()`), globale Regeln, Schicht `@layer ui-sdk`; einmal in `main.tsx` importiert | – |
 | `apps/web/src/ui/` | Gemeinsame Bausteine (Button, Field, Dialog, Drawer, Meldung mit `showToast`, Skeleton, Leer- und Fehlerzustand) auf Basis des UI SDK (ADR 0007), `messages/` mit Namespace `ui` | `@ui-sdk/react`, `@ui-sdk/core` (nur hier), `i18n` |
-| `apps/web/src/api/` | HTTP-Client mit Prüfung gegen das Schema | `packages/schema` |
+| `apps/web/src/api/` | HTTP-Client mit Prüfung gegen das Schema; `demoContext.tsx` mit `DemoProvider` und `useDemo()` für das Objekt `Demo` (ADR 0012) | `packages/schema`, aus `packages/mock-api` nur den Typ `Demo` |
 | `apps/web/src/i18n/` | i18n-Instanz, Texte je Feature und je Modul (`app`, `shell`, `ui`) über `import.meta.glob` | – |
 | `packages/mock-api/src/<feature>/` | `handlers.ts`, Datenzugriff und Tests eines Features | `db`, `platform`, `packages/schema` |
 | `packages/mock-api/src/db/` | Schema der IndexedDB mit Versionsnummer (`SCHEMA_VERSION` 2), Upgrade-Schritte je Version | `packages/schema` (Typen) |
@@ -57,7 +63,9 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 Routen und Handler werden je Feature-Verzeichnis registriert: eine Datei `route.tsx` oder
 `handlers.ts` genügt, keine zentrale Datei nennt ein Feature. Widgets werden ebenso registriert:
 eine Datei `apps/web/src/features/widgets/<widget>/widget.tsx` genügt; die Widget-Registry des
-Dashboards sammelt sie, keine andere Datei nennt ein Widget (ADR 0011). Ein Feature importiert
+Dashboards sammelt sie, keine andere Datei nennt ein Widget-Verzeichnis (ADR 0011). Die
+Rückweg-Karte nennt nur den Typ `NETWORK_SIMULATOR` und holt das Widget aus der Registry
+(ADR 0012). Ein Feature importiert
 kein anderes Feature, außer dieser Registry. Details: `project-rules/frontend.md`, `project-rules/backend.md`.
 
 Abweichungen von Grundregeln: T1.2 und T3.5 (ADR 0003).

@@ -18,13 +18,19 @@ a container) and T3.5 (no command line command for test data).
 ## Additions
 
 - File layout: a test is next to the file it tests (`StartScreen.test.tsx`, `status.test.ts`).
-  End-to-end specs are in `apps/web/e2e/<feature>.spec.ts`.
+  End-to-end specs are in `apps/web/e2e/<feature>.spec.ts`, those of a widget in
+  `apps/web/e2e/widget-<widget>.spec.ts`.
 - `apps/web/src/test/setup.ts` starts the mock API server for every test file and gives every
   test an empty database. A request without a handler fails the test.
 - A component test renders with its own `QueryClient` (`retry: false`) and its own i18n instance
   (`createI18n('de')`).
 - A test replaces a handler with `server.use(...)` only to produce an error response. It does not
   replace own modules (T1.4).
+- A component test of a widget that uses `useDemo()` renders inside `DemoProvider` with a real
+  `Demo` from `createDemo({ simulator, now })` and `createNetworkSimulator({ random, wait })` of
+  `@studio-cockpit/mock-api/node`. A storage error comes from an `IDBFactory` whose `open` fails,
+  set as `globalThis.indexedDB` in the test: a double of the browser, not of an own module
+  (T1.4).
 - Builders (T3.4): `buildCustomer`, `buildOrder` (every shoot type through `shootType`) and
   `buildNote` from `@studio-cockpit/mock-api/node` (`src/seed/builders.ts`). Without arguments
   they return a record that its schema accepts, with a new id per call; the test states only the
@@ -44,7 +50,7 @@ a container) and T3.5 (no command line command for test data).
 | `packages/mock-api/src/<feature>/` | `packages/mock-api/src/<feature>/*.test.ts` | `apps/web/e2e/<feature>.spec.ts` |
 | `packages/mock-api/src/db/`, `packages/mock-api/src/platform/`, `packages/mock-api/src/seed/`, `packages/mock-api/src/index.ts`, `packages/mock-api/src/browser.ts` | `packages/mock-api/src/**/*.test.ts` | `apps/web/e2e/*.spec.ts` |
 | `apps/web/src/features/<feature>/` | `apps/web/src/features/<feature>/*.test.tsx` | `apps/web/e2e/<feature>.spec.ts` |
-| `apps/web/src/features/widgets/<widget>/` | `apps/web/src/features/widgets/<widget>/*.test.tsx` | `apps/web/e2e/dashboard.spec.ts` |
+| `apps/web/src/features/widgets/<widget>/` | `apps/web/src/features/widgets/<widget>/*.test.ts*` | `apps/web/e2e/widget-<widget>.spec.ts`, `apps/web/e2e/dashboard.spec.ts` |
 | `apps/web/src/app/`, `apps/web/src/api/`, `apps/web/src/i18n/`, `apps/web/src/shell/`, `apps/web/src/styles/`, `apps/web/src/ui/`, `apps/web/src/main.tsx` | `apps/web/src/**/*.test.tsx` | `apps/web/e2e/*.spec.ts` |
 
 ## End-to-end

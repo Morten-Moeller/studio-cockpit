@@ -1,0 +1,23 @@
+{
+  "latency": {
+    "label": "Latency",
+    "value": "{{value}} ms"
+  },
+  "errorRate": {
+    "label": "Error rate",
+    "value": "{{value}} %"
+  },
+  "offline": {
+    "label": "Offline"
+  },
+  "saveFailed": "The setting was not saved.",
+  "reset": {
+    "trigger": "Reset demo",
+    "title": "Reset the demo?",
+    "description": "Orders, customers, notes, dashboard layouts and the settings of the network simulator return to the initial state. Language and colour scheme stay.",
+    "confirm": "Reset",
+    "cancel": "Cancel",
+    "done": "The demo was reset.",
+    "failed": "The demo was not reset."
+  }
+}

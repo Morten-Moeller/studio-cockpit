@@ -145,7 +145,8 @@ test('shows the initial layout of the device class', async ({ page }, testInfo) 
   for (const [index, id] of INITIAL_ORDER.entries()) {
     const card = page.getByTestId(`dashboard-widget-${id}`);
     await expect(card.getByRole('heading', { level: 2 })).toHaveText(TITLES[index] ?? '');
-    await expect(card.getByTestId('dashboard-widget-placeholder')).toBeVisible();
+    await expect(card.getByTestId('dashboard-widget-loading')).toHaveCount(0);
+    await expect(card.getByTestId('dashboard-widget-error')).toHaveCount(0);
   }
   const tops = await cards(page).evaluateAll((elements) =>
     elements.map((element) => Math.round(element.getBoundingClientRect().top)),
