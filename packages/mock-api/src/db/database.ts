@@ -16,6 +16,7 @@ export const SCHEMA_VERSION = 2;
 export interface MetaRecord {
   createdAt: string;
   updatedAt: string;
+  value?: unknown;
 }
 
 export interface PhotoContent {
