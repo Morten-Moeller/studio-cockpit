@@ -102,7 +102,7 @@ Welle getrennte Bereiche ändern, legt 0001 drei Dinge fest:
 
 Das Datenmodell (Zod-Schemas und IndexedDB-Schema mit Versionsnummer) entsteht in 0002. Braucht
 eine spätere Spec eine neue Version des IndexedDB-Schemas, läuft sie allein in ihrer Welle
-(`wave_exclusive`). Nach Welle 7 ist die Demo vorzeigbar; die Wellen 8 und 9 sind Feinschliff.
+(`wave_exclusive`). Nach Welle 7 ist die Demo vorzeigbar; die Wellen 8 bis 10 sind Feinschliff.
 
 Am 2026-12-08 umgeplant: 0007 von Welle 4 nach Welle 6, weil 0007 und 0008 beide den
 Schreib-Helfer in `apps/web/src/api/http.ts` und 0006 und 0007 beide
@@ -119,6 +119,10 @@ Fehlerzustände über die Karte im Browser prüfen. 0007 rückt in Welle 7 zu 00
 Am 2026-12-08 umgeplant (Welle 7): 0013 läuft allein in Welle 8. Sein Budget für das initiale
 JavaScript (Messung 272 KiB gzip) würde parallel die Pull Requests von 0007 und 0012 blockieren,
 und Lazy Routes ändern die `route.tsx` aller Features. 0014 und 0015 folgen in Welle 9.
+
+Am 2026-12-08 umgeplant (Welle 9): 0015 läuft allein in Welle 10 nach dem Merge von 0014, damit
+die GIFs den Endstand der Oberfläche zeigen. Rundgang und Aufnahmeskript kommen ins Repository;
+damit steigt das Risiko von 0015 auf medium.
 
 | Spec | Titel | Welle | Hängt ab von | Bereiche | Risiko |
 |---|---|---|---|---|---|
@@ -137,7 +141,7 @@ und Lazy Routes ändern die `route.tsx` aller Features. 0014 und 0015 folgen in 
 | 0012 | Eingabearten: Tastenkürzel und Befehlspalette am Desktop, Wisch-Aktionen in der Liste auf Touch, Menüs per Tap statt Hover | 7 | 0006, 0009 | `apps/web/src/shell/`, `apps/web/src/features/orders/` | medium |
 | 0013 | Performance: Code-Splitting prüfen, Bundle-Budget als Gate, Messung der Core Web Vitals in der CI | 8 | 0009, 0010, 0011 | `apps/web/vite.config.ts`, `apps/web/scripts/`, `.github/workflows/`, `apps/web/src/app/router.tsx`, `apps/web/src/features/*/route.tsx` (Lazy Routes), `project-rules/` | high |
 | 0014 | Barrierefreiheit und Geräte-Matrix: axe in Playwright auf jeder Ansicht und jedem Geräteprojekt, reduzierte Bewegung, Test mit langen deutschen Wörtern, Befunde beheben | 9 | 0012, 0013 | `apps/web/e2e/`, Korrekturen in `apps/web/src/` | medium |
-| 0015 | README und Demo: Live-Link, ein GIF je Geräteklasse, Abschnitt „Design-Entscheidungen“, Abschnitt „Netzwerk-Simulator“, „Nächste Schritte“ mit echtem Backend und PWA | 9 | 0013 | `README.md`, `docs/assets/` | low |
+| 0015 | README und Demo: Live-Link, ein GIF je Geräteklasse, Abschnitt „Design-Entscheidungen“, Abschnitt „Netzwerk-Simulator“, „Nächste Schritte“ mit echtem Backend und PWA | 10 | 0013, 0014 | `README.md`, `docs/assets/`, `apps/web/demo/`, `scripts/` | medium |
 
 ## Entschiedene Fragen
 
