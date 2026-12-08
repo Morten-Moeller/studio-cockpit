@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type { DemoStatus } from '@studio-cockpit/schema';
 import { withDatabase, type CockpitDatabase } from '../db/database.ts';
+import { withProblemDetails } from '../platform/problem.ts';
 
 const STATUS_KEY = 'demoStatus';
 
@@ -18,8 +19,11 @@ async function readOrCreateStatus(database: CockpitDatabase): Promise<DemoStatus
 }
 
 export const handlers = [
-  http.get('/api/status', async () => {
-    const status = await withDatabase(readOrCreateStatus);
-    return HttpResponse.json(status);
-  }),
+  http.get(
+    '/api/status',
+    withProblemDetails(async () => {
+      const status = await withDatabase(readOrCreateStatus);
+      return HttpResponse.json(status);
+    }),
+  ),
 ];

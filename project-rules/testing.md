@@ -1,5 +1,5 @@
 ---
-sources: [apps/web/playwright.config.ts, apps/web/vite.config.ts, apps/web/src/test/setup.ts, scripts/free-port.ts, Makefile, package.json]
+sources: [apps/web/playwright.config.ts, apps/web/e2e/fixtures.ts, packages/mock-api/src/seed/demo-state.ts, packages/mock-api/src/seed/builders.ts, apps/web/vite.config.ts, apps/web/src/test/setup.ts, scripts/free-port.ts, Makefile, package.json]
 ---
 
 # Testing rules
@@ -25,7 +25,10 @@ a container) and T3.5 (no command line command for test data).
   (`createI18n('de')`).
 - A test replaces a handler with `server.use(...)` only to produce an error response. It does not
   replace own modules (T1.4).
-- Builders: Spec 0005 adds them with the example data.
+- Builders (T3.4): `buildCustomer`, `buildOrder` (every shoot type through `shootType`) and
+  `buildNote` from `@studio-cockpit/mock-api/node` (`src/seed/builders.ts`). Without arguments
+  they return a record that its schema accepts, with a new id per call; the test states only the
+  fields it is about.
 - Coverage floor: none.
 - A criterion that names a screen runs on all five device projects: `phone` (390 × 844, touch),
   `tablet-portrait` (820 × 1180, touch), `tablet-landscape` (1180 × 820, touch), `desktop`
@@ -39,9 +42,9 @@ a container) and T3.5 (no command line command for test data).
 | `scripts/` | `scripts/*.test.ts` | none |
 | `packages/schema/` | the tests of `packages/mock-api/` | none |
 | `packages/mock-api/src/<feature>/` | `packages/mock-api/src/<feature>/*.test.ts` | `apps/web/e2e/<feature>.spec.ts` |
-| `packages/mock-api/src/db/`, `packages/mock-api/src/platform/`, `packages/mock-api/src/index.ts` | `packages/mock-api/src/**/*.test.ts` | `apps/web/e2e/*.spec.ts` |
+| `packages/mock-api/src/db/`, `packages/mock-api/src/platform/`, `packages/mock-api/src/seed/`, `packages/mock-api/src/index.ts`, `packages/mock-api/src/browser.ts` | `packages/mock-api/src/**/*.test.ts` | `apps/web/e2e/*.spec.ts` |
 | `apps/web/src/features/<feature>/` | `apps/web/src/features/<feature>/*.test.tsx` | `apps/web/e2e/<feature>.spec.ts` |
-| `apps/web/src/app/`, `apps/web/src/api/`, `apps/web/src/i18n/`, `apps/web/src/shell/`, `apps/web/src/styles/`, `apps/web/src/main.tsx` | `apps/web/src/**/*.test.tsx` | `apps/web/e2e/*.spec.ts` |
+| `apps/web/src/app/`, `apps/web/src/api/`, `apps/web/src/i18n/`, `apps/web/src/shell/`, `apps/web/src/styles/`, `apps/web/src/ui/`, `apps/web/src/main.tsx` | `apps/web/src/**/*.test.tsx` | `apps/web/e2e/*.spec.ts` |
 
 ## End-to-end
 
@@ -57,15 +60,25 @@ a container) and T3.5 (no command line command for test data).
   Without the browser Playwright stops with the command `pnpm --filter @studio-cockpit/web exec
   playwright install chromium`.
 - The browser locale is `de-DE`, the time zone `Europe/Berlin`.
+- Fixture: a spec that needs a test data state or a network state imports `test` and `expect`
+  from `apps/web/e2e/fixtures.ts` and sets the options with `test.use({ demoState, network })`.
+  `demoState` is `fresh`, `example-data` or `empty`; `network` sets the network simulator
+  (`latencyMs`, `errorRatePercent`, `offline`; missing fields get the defaults). The fixture
+  writes the E2E setup with `context.addInitScript` and a new `id` per test; `startDemo()`
+  applies it before the worker starts and once per `id`, so a reload keeps the data. Without an
+  option the simulator has the defaults and a new context starts with `example-data`.
 
 ## Test data
 
-- Command: none on the command line (ADR 0003). The data is in the browser. Spec 0005 adds a
-  function of the mock API with named states, called by Vitest directly and by Playwright through
-  a fixture.
-- Named states: `fresh` (a new browser context or a new `IDBFactory` with an empty database).
-  Playwright gives every test a new context; `apps/web/src/test/setup.ts` gives every Vitest test
-  a new `IDBFactory`.
+- Command: none on the command line (ADR 0003). The data is in the browser. The command is
+  `applyTestState(state, { now })` from `@studio-cockpit/mock-api/node`, called by Vitest
+  directly and by Playwright through the fixture `apps/web/e2e/fixtures.ts` (option `demoState`).
+- Named states: `fresh` (all stores empty, no mark: the next start writes the example data),
+  `example-data` (the initial state: example data of `now` and the mark), `empty` (all stores
+  empty with the mark: the next start writes nothing). Playwright gives every test a new context;
+  `apps/web/src/test/setup.ts` gives every Vitest test a new `IDBFactory` (`fresh`).
+- In Vitest, `now`, `random` and `wait` of the example data and the network simulator are fixed
+  values of the test.
 - Never write records by hand into IndexedDB in a test. A state that is missing goes into a spec.
 
 ## What `/verify` runs

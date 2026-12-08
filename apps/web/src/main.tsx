@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { RouterProvider } from 'react-router/dom';
+import type { Demo } from '@studio-cockpit/mock-api/browser';
 import { createAppRouter } from './app/router.tsx';
 import { UnsupportedBrowserScreen } from './app/UnsupportedBrowserScreen.tsx';
 import { createI18n, initialLanguage, readStoredLanguage } from './i18n/i18n.ts';
@@ -10,14 +11,13 @@ import { applyColorScheme, readColorScheme } from './shell/colorScheme.ts';
 import './styles/tokens.css';
 import './styles/global.css';
 
-async function startMockApi(): Promise<boolean> {
+async function startMockApi(): Promise<Demo | undefined> {
   try {
-    const { createWorker } = await import('@studio-cockpit/mock-api/browser');
-    await createWorker().start({ onUnhandledFrame: 'bypass', quiet: true });
-    return true;
+    const { startDemo } = await import('@studio-cockpit/mock-api/browser');
+    return await startDemo();
   } catch (error) {
     console.error('The mock API worker did not start.', error);
-    return false;
+    return undefined;
   }
 }
 
@@ -32,7 +32,8 @@ async function start(): Promise<void> {
     throw new Error('The element with the id "root" is missing in index.html.');
   }
 
-  const isMockApiRunning = await startMockApi();
+  const demo = await startMockApi();
+  const isMockApiRunning = demo !== undefined;
 
   createRoot(container).render(
     <StrictMode>
