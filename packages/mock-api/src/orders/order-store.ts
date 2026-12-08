@@ -5,7 +5,8 @@ import {
   type OrderPatch,
   type Page,
 } from '@studio-cockpit/schema';
-import type { CockpitDatabase } from '../db/database.ts';
+import type { IDBPTransaction, StoreNames } from 'idb';
+import type { CockpitDatabase, CockpitSchema } from '../db/database.ts';
 import { selectOrderPage } from './order-page.ts';
 
 export class OrderNotFound {
@@ -14,6 +15,16 @@ export class OrderNotFound {
   constructor(orderId: string) {
     this.orderId = orderId;
   }
+}
+
+export type OrderWriteTransaction = IDBPTransaction<
+  CockpitSchema,
+  ArrayLike<StoreNames<CockpitSchema>>,
+  'readwrite'
+>;
+
+export async function insertOrder(transaction: OrderWriteTransaction, order: Order): Promise<void> {
+  await transaction.objectStore('orders').add(order);
 }
 
 export async function readOrderPage(
