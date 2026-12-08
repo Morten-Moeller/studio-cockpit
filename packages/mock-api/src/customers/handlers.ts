@@ -1,8 +1,13 @@
 import { http, HttpResponse, type PathParams } from 'msw';
-import { CustomerListQuery, Id } from '@studio-cockpit/schema';
+import { CustomerInput, CustomerListQuery, Id } from '@studio-cockpit/schema';
 import { withDatabase } from '../db/database.ts';
 import { problemResponse, validationProblem, withProblemDetails } from '../platform/problem.ts';
-import { CustomerNotFound, readCustomer, readCustomerPage } from './customer-store.ts';
+import {
+  createCustomer,
+  CustomerNotFound,
+  readCustomer,
+  readCustomerPage,
+} from './customer-store.ts';
 
 interface ResolverInfo {
   request: Request;
@@ -19,6 +24,14 @@ function readQuery(url: string): Record<string, string | string[]> {
         : [...(Array.isArray(previous) ? previous : [previous]), value];
   }
   return query;
+}
+
+async function readBody(request: Request): Promise<unknown> {
+  try {
+    return (await request.json()) as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
 export const handlers = [
@@ -44,6 +57,19 @@ export const handlers = [
         return problemResponse(404, 'NOT_FOUND', new URL(request.url).pathname);
       }
       return HttpResponse.json(customer);
+    }),
+  ),
+  http.post(
+    '/api/customers',
+    withProblemDetails(async ({ request }: ResolverInfo) => {
+      const input = CustomerInput.safeParse(await readBody(request), { reportInput: true });
+      if (!input.success) {
+        return validationProblem(input.error);
+      }
+      const customer = await withDatabase((database) =>
+        createCustomer(database, input.data, new Date()),
+      );
+      return HttpResponse.json({ id: customer.id }, { status: 201 });
     }),
   ),
 ];

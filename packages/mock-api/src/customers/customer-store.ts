@@ -1,5 +1,19 @@
-import type { Customer, CustomerListQuery, CustomerSort, Page } from '@studio-cockpit/schema';
-import type { CockpitDatabase } from '../db/database.ts';
+import type { IDBPTransaction, StoreNames } from 'idb';
+import { v7 } from 'uuid';
+import type {
+  Customer,
+  CustomerInput,
+  CustomerListQuery,
+  CustomerSort,
+  Page,
+} from '@studio-cockpit/schema';
+import type { CockpitDatabase, CockpitSchema } from '../db/database.ts';
+
+export type CustomerWriteTransaction = IDBPTransaction<
+  CockpitSchema,
+  ArrayLike<StoreNames<CockpitSchema>>,
+  'readwrite'
+>;
 
 type Compare = (left: Customer, right: Customer) => number;
 
@@ -66,4 +80,39 @@ export async function readCustomer(
 ): Promise<Customer | CustomerNotFound> {
   const customer = await database.get('customers', customerId);
   return customer ?? new CustomerNotFound(customerId);
+}
+
+export async function customerExists(
+  transaction: CustomerWriteTransaction,
+  customerId: string,
+): Promise<boolean> {
+  const key = await transaction.objectStore('customers').getKey(customerId);
+  return key !== undefined;
+}
+
+export async function insertCustomer(
+  transaction: CustomerWriteTransaction,
+  input: CustomerInput,
+  now: Date,
+): Promise<Customer> {
+  const time = now.toISOString();
+  const customer: Customer = {
+    ...input,
+    id: v7({ msecs: now.getTime() }),
+    createdAt: time,
+    updatedAt: time,
+  };
+  await transaction.objectStore('customers').add(customer);
+  return customer;
+}
+
+export async function createCustomer(
+  database: CockpitDatabase,
+  input: CustomerInput,
+  now: Date,
+): Promise<Customer> {
+  const stores: StoreNames<CockpitSchema>[] = ['customers'];
+  const transaction = database.transaction(stores, 'readwrite');
+  const [customer] = await Promise.all([insertCustomer(transaction, input, now), transaction.done]);
+  return customer;
 }

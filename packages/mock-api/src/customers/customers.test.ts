@@ -2,7 +2,14 @@ import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { v7 } from 'uuid';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Customer, Page, Problem, type InvalidParam } from '@studio-cockpit/schema';
+import {
+  CUSTOMER_NAME_MAX,
+  Created,
+  Customer,
+  Page,
+  Problem,
+  type InvalidParam,
+} from '@studio-cockpit/schema';
 import { createServer } from '../node.ts';
 import { applyTestState } from '../seed/demo-state.ts';
 import { createExampleData } from '../seed/example-data.ts';
@@ -130,5 +137,70 @@ describe('GET /api/customers/{customerId}', () => {
 
     expect(response.status).toBe(404);
     expect((await readProblem(response)).errorCode).toBe('NOT_FOUND');
+  });
+});
+
+describe('POST /api/customers', () => {
+  function postCustomer(body: string) {
+    return fetch('/api/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+  }
+
+  it('creates a customer', async () => {
+    const response = await postCustomer(
+      JSON.stringify({ name: '  Ada Beispiel ', email: 'ada@example.com' }),
+    );
+
+    expect(response.status).toBe(201);
+    const { id } = Created.parse(await response.json());
+    const read = await fetch(`/api/customers/${id}`);
+    expect(read.status).toBe(200);
+    const customer = Customer.parse(await read.json());
+    expect(customer.name).toBe('Ada Beispiel');
+    expect(customer.email).toBe('ada@example.com');
+    expect(customer.createdAt).toBe(customer.updatedAt);
+    expect((await listCustomers('?pageSize=100')).totalItems).toBe(61);
+  });
+
+  it.each<{ case: string; body: string; invalidParam: InvalidParam }>([
+    {
+      case: 'body that is not json',
+      body: 'name=Ada',
+      invalidParam: { name: '$', code: 'REQUIRED' },
+    },
+    { case: 'empty object', body: '{}', invalidParam: { name: 'name', code: 'REQUIRED' } },
+    {
+      case: 'only spaces',
+      body: JSON.stringify({ name: '   ' }),
+      invalidParam: { name: 'name', code: 'TOO_SHORT' },
+    },
+    {
+      case: 'name too long',
+      body: JSON.stringify({ name: 'x'.repeat(CUSTOMER_NAME_MAX + 1) }),
+      invalidParam: { name: 'name', code: 'TOO_LONG' },
+    },
+    {
+      case: 'invalid email',
+      body: JSON.stringify({ name: 'Ada Beispiel', email: 'x' }),
+      invalidParam: { name: 'email', code: 'INVALID_FORMAT' },
+    },
+    {
+      case: 'unknown field',
+      body: JSON.stringify({ name: 'Ada Beispiel', vip: true }),
+      invalidParam: { name: 'vip', code: 'INVALID_VALUE' },
+    },
+  ])('rejects invalid customers with validation problems: $case', async (row) => {
+    const before = await listCustomers('?pageSize=100');
+
+    const response = await postCustomer(row.body);
+
+    expect(response.status).toBe(400);
+    const problem = await readProblem(response);
+    expect(problem.errorCode).toBe('VALIDATION_FAILED');
+    expect(problem.invalidParams).toEqual([row.invalidParam]);
+    expect(await listCustomers('?pageSize=100')).toEqual(before);
   });
 });
