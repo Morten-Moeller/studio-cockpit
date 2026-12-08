@@ -1,14 +1,14 @@
 ---
 id: "0014"
 title: Barrierefreiheit und Geräte-Matrix
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
-updated: 2026-12-08
-pr: ""
-note: "freigegeben in der Session"
+updated: 2026-12-09
+pr: "#21"
+note: "alle Kriterien erfüllt"
 ---
 
 # Barrierefreiheit und Geräte-Matrix
