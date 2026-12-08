@@ -14,5 +14,18 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "palette": {
+    "open": "Search",
+    "title": "Command palette",
+    "input": "Search a command or page",
+    "empty": "No command found.",
+    "goTo": "Go to {{label}}",
+    "search": "Search {{label}}: “{{text}}”",
+    "shortcuts": "Show keyboard shortcuts"
+  },
+  "shortcuts": {
+    "palette": "Open the command palette",
+    "help": "Show keyboard shortcuts"
   }
 }

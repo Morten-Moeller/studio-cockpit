@@ -1,9 +1,12 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
+import { ShortcutHelp } from '../ui/ShortcutHelp.tsx';
+import { useShortcut } from '../ui/shortcuts.ts';
 import { ToastRegion } from '../ui/ToastRegion.tsx';
 import styles from './AppShell.module.css';
 import { ColorSchemeSelect } from './ColorSchemeSelect.tsx';
+import { CommandPalette } from './CommandPalette.tsx';
 import { LanguageSelect } from './LanguageSelect.tsx';
 import { Navigation } from './Navigation.tsx';
 import type { NavigationEntry } from './navigation.ts';
@@ -15,6 +18,9 @@ interface AppShellProps {
 export function AppShell({ entries }: AppShellProps) {
   const { t } = useTranslation('shell');
   const mainRef = useRef<HTMLElement>(null);
+  const [isHelpOpen, setHelpOpen] = useState(false);
+
+  useShortcut('?', () => setHelpOpen(true), { description: t('shortcuts.help') });
 
   return (
     <div className={styles.shell}>
@@ -32,6 +38,7 @@ export function AppShell({ entries }: AppShellProps) {
       <header className={styles.header}>
         <LanguageSelect />
         <ColorSchemeSelect />
+        <CommandPalette entries={entries} onShowShortcuts={() => setHelpOpen(true)} />
       </header>
       <Navigation entries={entries} className={styles.navigation} />
       <main
@@ -43,6 +50,7 @@ export function AppShell({ entries }: AppShellProps) {
       >
         <Outlet />
       </main>
+      <ShortcutHelp open={isHelpOpen} onOpenChange={setHelpOpen} />
       <ToastRegion />
     </div>
   );

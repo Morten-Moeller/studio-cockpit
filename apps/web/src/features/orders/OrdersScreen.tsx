@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams, useSearchParams } from 'react-router';
 import { z } from 'zod';
-import type { Customer, OrderSort } from '@studio-cockpit/schema';
+import type { Customer, OrderListItem, OrderSort, OrderStatus } from '@studio-cockpit/schema';
 import { useFormat } from '../../i18n/format.ts';
 import { Button } from '../../ui/Button.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
@@ -23,6 +23,7 @@ import {
 import styles from './OrdersScreen.module.css';
 import { OrderTable } from './OrderTable.tsx';
 import { OrderToolbar, type ListChange } from './OrderToolbar.tsx';
+import { useOrderStatus } from './useOrderStatus.ts';
 
 const FocusRequest = z.object({ focusOrderId: z.string() });
 
@@ -52,6 +53,8 @@ export function OrdersScreen() {
   const [searchParams, setSearchParams] = useSearchParams();
   const isWide = useMediaQuery('(width >= 1920px)');
   const isTableWidth = useMediaQuery('(width >= 600px)');
+  const isTouch = useMediaQuery('(pointer: coarse)');
+  const { changeStatus, pendingOrderIds } = useOrderStatus();
   const [isFilterOpen, setFilterOpen] = useState(false);
   const [handledFocusKey, setHandledFocusKey] = useState<string | undefined>(undefined);
 
@@ -86,6 +89,15 @@ export function OrdersScreen() {
     },
     [applyChange, state.sort, state.direction],
   );
+
+  const onStatusChange = (item: OrderListItem, status: OrderStatus) =>
+    changeStatus({
+      orderId: item.id,
+      title: item.title,
+      status,
+      previous: item.status,
+      offerUndo: true,
+    });
 
   const totalPages = orders.data?.totalPages;
   const isCurrent = orders.data !== undefined && !orders.isPlaceholderData;
@@ -154,6 +166,9 @@ export function OrdersScreen() {
       resetKey: JSON.stringify(query),
       focusOrderId,
       onFocused,
+      isTouch,
+      pendingOrderIds,
+      onStatusChange,
     };
     return isTableWidth ? (
       <OrderTable {...listProps} sort={state.sort} direction={state.direction} onSort={onSort} />

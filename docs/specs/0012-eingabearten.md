@@ -1,7 +1,7 @@
 ---
 id: "0012"
 title: Eingabearten
-status: approved
+status: Review
 risk: medium
 adrs: []
 owner: Morten Möller

@@ -32,6 +32,7 @@ async function renderShell(path = '/') {
         children: [
           { path: '/', element: <p data-testid="first-screen" /> },
           { path: '/second', element: <p data-testid="second-screen" /> },
+          { path: '/form', element: <input aria-label="Text" data-testid="text-field" /> },
         ],
       },
     ],
@@ -159,5 +160,34 @@ describe('AppShell', () => {
         .getAllByRole('option')
         .map((option) => option.textContent),
     ).toEqual(['Deutsch', 'English']);
+  });
+
+  it('opens the shortcut help with the question mark key', async () => {
+    const user = userEvent.setup();
+    await renderShell('/');
+
+    await user.keyboard('?');
+
+    const help = await screen.findByTestId('ui-shortcut-help');
+    expect(
+      within(help)
+        .getAllByTestId('ui-shortcut-item')
+        .map((item) => (item.textContent ?? '').replace(/[\u2066\u2069]/g, '')),
+    ).toEqual(['Strg+KBefehlspalette öffnen', '?Tastenkürzel anzeigen']);
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByTestId('ui-shortcut-help')).toBeNull();
+  });
+
+  it('types the question mark into a text field without the shortcut help', async () => {
+    const user = userEvent.setup();
+    await renderShell('/form');
+
+    await user.click(screen.getByTestId('text-field'));
+    await user.keyboard('?');
+
+    expect((screen.getByTestId('text-field') as HTMLInputElement).value).toBe('?');
+    expect(screen.queryByTestId('ui-shortcut-help')).toBeNull();
   });
 });

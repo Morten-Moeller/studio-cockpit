@@ -11,4 +11,5 @@ export const navigation: NavigationEntry = {
   labelKey: 'navigation.label',
   icon: OrdersIcon,
   order: 2,
+  searchParam: 'q',
 };

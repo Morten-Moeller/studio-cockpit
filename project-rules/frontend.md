@@ -34,14 +34,22 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   screen "Seite nicht gefunden", the navigation, the language select and the colour scheme
   select. `apps/web/src/styles/` has `tokens.css` and `global.css`, imported once in `main.tsx`.
 - A navigation entry is the export `navigation: NavigationEntry` (`path`, `namespace`,
-  `labelKey`, `icon`, `order`) in the `route.tsx` of the feature. `router.tsx` collects it with
+  `labelKey`, `icon`, `order`, optional `searchParam`) in the `route.tsx` of the feature. `router.tsx` collects it with
   the same `import.meta.glob`; the shell sorts the entries by `order` (geprüft:
   `apps/web/src/app/router.test.tsx`). The icon is an inline SVG with `aria-hidden` in the feature
   directory.
+- The command palette of the shell (`CommandPalette`, Spec 0012) builds its entries only from
+  the navigation entries: "Gehe zu <label>" per entry in the order of `order`, and for an entry
+  with `searchParam` a search that opens `<path>?<searchParam>=<text>`. No module in
+  `apps/web/src/shell/` names a feature (geprüft: `apps/web/src/shell/CommandPalette.test.tsx`).
+- A part of a feature in a subdirectory (`apps/web/src/features/orders/photos/`) has its own
+  `messages/` with the namespace `<feature>/<part>` (`orders/photos`) and the test id prefix
+  `<feature>-<part>-` (`orders-photos-`).
 - Screens render no `<main>`; the shell owns the one `<main>` (`UnsupportedBrowserScreen` is
   outside the router and keeps its own).
 - Shared UI parts go to `apps/web/src/ui/` (Spec 0004): `Button`, `Field`, `Dialog`, `Drawer`,
-  `showToast` with `ToastRegion`, `Skeleton`, `EmptyState` and `ErrorState`. Feature code imports UI
+  `showToast` with `ToastRegion`, `Skeleton`, `EmptyState` and `ErrorState`; since Spec 0012
+  also `Menu` (no submenus), `CommandDialog`, `ShortcutHelp` and `shortcuts.ts`. Feature code imports UI
   parts from there, not from `@ui-sdk/react` (ADR 0007). Only files in `apps/web/src/ui/` import
   `@ui-sdk/react` or `@ui-sdk/core`; tests are exempt (geprüft: `apps/web/src/ui/imports.test.ts`).
 - A notification is shown with `showToast({ title, description, undo })` from
@@ -84,7 +92,8 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   schema from `@studio-cockpit/schema` before it reaches the query cache. An error response
   becomes an `ApiError` with `status` and `errorCode`; code branches on `errorCode`.
 - Writes: `sendJson(path, { method, body, signal })` in `apps/web/src/api/http.ts` for `POST`,
-  `PUT`, `PATCH` and `DELETE`. It sends the body as JSON, resolves without a value on 2xx and
+  `PUT`, `PATCH` and `DELETE`; `sendForm(path, { body, signal })` sends a `POST` with
+  `FormData` (file uploads, Spec 0011). It sends the body as JSON, resolves without a value on 2xx and
   throws `ApiError` like `getJson`. A write with an optimistic update sets the new value in the
   query cache, restores the previous value on an error with a message, and invalidates the query
   key afterwards; writes of one resource run in order through `scope` of the mutation.
@@ -131,10 +140,21 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   languages in the same change. A key is used only in the directory that has its `messages/`.
   - No text in JSX (geprüft: eslint `no-restricted-syntax`).
   - No missing and no unused key (geprüft: `scripts/check-messages.ts` in `make lint`).
-- Dates, numbers and currency: `formatDate`, `formatDateTime`, `formatNumber` and
+- Dates, numbers and currency: `formatDate`, `formatDateTime`, `formatTime`, `formatNumber` and
   `formatCurrency` from `apps/web/src/i18n/format.ts`, in components through `useFormat()`. A
   feature does not call `Intl` (geprüft: `apps/web/src/i18n/format.test.ts`).
+- Calendar days and weeks are computed in the time zone of the browser; the end-to-end tests run
+  in `Europe/Berlin`.
 - Accessibility: keyboard reachable, labelled controls (geprüft: eslint `jsx-a11y` strict).
+- Input methods (Spec 0012): no function only through Hover. A rule with `:hover` sets only
+  `color`, `background-color`, `border-color` or `text-decoration`; no source file uses
+  `onMouseEnter`, `onMouseOver`, `onPointerEnter` or `onPointerOver` (geprüft:
+  `apps/web/src/ui/hover.test.ts`). Menus open with a click, a tap, `Enter` or `Space`.
+- Keyboard shortcuts only through `useShortcut` and `useShortcutHint` from
+  `apps/web/src/ui/shortcuts.ts`, each with a `description` for the help of the shortcuts. A
+  shortcut without a modifier key does not run in a text field.
+- Every swipe action has the same action in a menu. A swipe runs only with `pointer: coarse` and
+  `pointerType` `touch`, with `touch-action: pan-y`, so vertical scrolling stays free.
   Findings on colour values are reported, not fixed.
 - Elements that end-to-end tests drive have a `data-testid` with the feature name as prefix
   (`start-retry`), `shell-` in `apps/web/src/shell/`, `ui-` in `apps/web/src/ui/`, `widget-<widget>-`

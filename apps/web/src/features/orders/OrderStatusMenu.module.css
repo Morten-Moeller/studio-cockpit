@@ -1,0 +1,14 @@
+.trigger {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}

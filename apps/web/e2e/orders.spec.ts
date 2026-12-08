@@ -67,6 +67,129 @@ async function boxOf(locator: Locator): Promise<Box> {
   return box ?? { width: 0, height: 0 };
 }
 
+function isTouch(testInfo: TestInfo): boolean {
+  return TOUCH_PROJECTS.includes(testInfo.project.name);
+}
+
+function rowOf(page: Page, orderId: string): Locator {
+  return rows(page).filter({ has: page.locator(`[data-order-link="${orderId}"]`) });
+}
+
+interface OrderRef {
+  row: Locator;
+  orderId: string;
+  title: string;
+}
+
+async function firstOrder(page: Page): Promise<OrderRef> {
+  const link = rows(page).first().getByTestId('orders-row-link');
+  const orderId = (await link.getAttribute('data-order-link')) ?? '';
+  const title = (await link.textContent()) ?? '';
+  return { row: rowOf(page, orderId), orderId, title };
+}
+
+async function orderWithStatus(page: Page, status: string): Promise<OrderRef> {
+  await openOrders(page, `?status=${status}`);
+  const { orderId, title } = await firstOrder(page);
+  const customerId = (await rowOf(page, orderId).getAttribute('data-customer-id')) ?? '';
+  await openOrders(page, `?${new URLSearchParams({ customerId, q: title }).toString()}`);
+  const row = rowOf(page, orderId);
+  await expect(row).toHaveCount(1);
+  return { row, orderId, title };
+}
+
+function countPatches(page: Page): () => number {
+  let count = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'PATCH') {
+      count += 1;
+    }
+  });
+  return () => count;
+}
+
+async function press(locator: Locator, testInfo: TestInfo): Promise<void> {
+  if (isTouch(testInfo)) {
+    await locator.tap();
+  } else {
+    await locator.click();
+  }
+}
+
+async function chooseStatus(
+  page: Page,
+  row: Locator,
+  status: string,
+  testInfo: TestInfo,
+): Promise<void> {
+  await press(row.getByTestId('orders-status-menu'), testInfo);
+  await expect(page.getByTestId('ui-menu')).toBeVisible();
+  await press(page.locator(`[data-testid="ui-menu-item"][data-value="${status}"]`), testInfo);
+}
+
+async function expectStatusAfterReload(page: Page, orderId: string, text: string): Promise<void> {
+  await page.goto(`/auftraege/${orderId}`);
+  await expect(page.getByTestId('orders-detail-status')).toContainText(text);
+}
+
+async function noHorizontalScroll(page: Page): Promise<void> {
+  const scroll = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(scroll.scrollWidth).toBeLessThanOrEqual(scroll.innerWidth);
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface TouchGesture {
+  move: (to: Point, steps?: number) => Promise<void>;
+  end: () => Promise<void>;
+}
+
+async function startTouch(page: Page, from: Point): Promise<TouchGesture> {
+  const session = await page.context().newCDPSession(page);
+  let current = from;
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: from.x, y: from.y }],
+  });
+  return {
+    move: async (to, steps = 8) => {
+      const start = current;
+      for (let step = 1; step <= steps; step += 1) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [
+            {
+              x: start.x + ((to.x - start.x) * step) / steps,
+              y: start.y + ((to.y - start.y) * step) / steps,
+            },
+          ],
+        });
+      }
+      current = to;
+    },
+    end: async () => {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await session.detach();
+    },
+  };
+}
+
+async function swipeLeft(page: Page, row: Locator, ratio: number): Promise<void> {
+  const box = await row.boundingBox();
+  expect(box).not.toBeNull();
+  const { x, y, width, height } = box ?? { x: 0, y: 0, width: 0, height: 0 };
+  const from = { x: x + width * 0.85, y: y + height / 2 };
+  const gesture = await startTouch(page, from);
+  await gesture.move({ x: from.x - width * ratio, y: from.y });
+  await gesture.end();
+}
+
 async function openFilters(page: Page): Promise<void> {
   await page.getByTestId('orders-filter-open').click();
   await expect(page.getByTestId('ui-drawer')).toBeVisible();
@@ -489,13 +612,14 @@ test.describe('example data', () => {
       'orders-direction',
       'orders-filter-open',
       'orders-row-link',
+      'orders-status-menu',
       'orders-page-next',
       'orders-page-size',
     ];
     const outlines = new Map<string, string>();
     await page.getByTestId('orders-title').click();
 
-    for (let step = 0; step < 80 && outlines.size < expected.length; step += 1) {
+    for (let step = 0; step < 160 && outlines.size < expected.length; step += 1) {
       await page.keyboard.press('Tab');
       const focused = await page.evaluate(() => {
         const element = document.activeElement;
@@ -545,6 +669,227 @@ test.describe('example data', () => {
     for (const status of statuses) {
       expect(ENGLISH_STATUS).toContain(status);
     }
+  });
+  test('focuses the search with the slash key', async ({ page }, testInfo) => {
+    await openOrders(page);
+    const search = page.getByTestId('orders-search');
+
+    if (isTouch(testInfo)) {
+      await search.tap();
+      await expect(search).toBeFocused();
+      return;
+    }
+    await page.getByTestId('orders-title').click();
+    await page.keyboard.press('/');
+
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+  });
+
+  test('does not open the status menu on hover', async ({ page }, testInfo) => {
+    test.skip(isTouch(testInfo), 'Touch devices have no hover.');
+    await openOrders(page);
+
+    await rows(page).first().getByTestId('orders-status-menu').hover();
+    await page.waitForTimeout(500);
+
+    await expect(page.getByTestId('ui-menu')).toHaveCount(0);
+  });
+
+  test('changes the status with the keyboard', async ({ page }, testInfo) => {
+    test.skip(isTouch(testInfo), 'Touch devices change the status with a tap or a swipe.');
+    const { row, orderId } = await orderWithStatus(page, 'REQUESTED');
+    const trigger = row.getByTestId('orders-status-menu');
+
+    await row.getByTestId('orders-row-link').focus();
+    await page.keyboard.press('Tab');
+
+    await expect(trigger).toBeFocused();
+    expect(await trigger.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe(
+      'none',
+    );
+
+    await page.keyboard.press('Enter');
+    const items = page.getByTestId('ui-menu-item');
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByTestId('ui-menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(row.getByTestId('orders-row-status')).toHaveText('Angefragt');
+
+    await page.keyboard.press('Enter');
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByTestId('ui-menu')).toHaveCount(0);
+    await expect(row.getByTestId('orders-row-status')).toHaveText('Bestätigt');
+    await expectStatusAfterReload(page, orderId, 'Bestätigt');
+  });
+
+  test('restores the previous status with undo', async ({ page }, testInfo) => {
+    const { row, orderId, title } = await orderWithStatus(page, 'DELIVERED');
+    const patches = countPatches(page);
+
+    await chooseStatus(page, row, 'IN_PROGRESS', testInfo);
+
+    await expect(row.getByTestId('orders-row-status')).toHaveText('In Arbeit');
+    const toast = page.getByTestId('ui-toast').filter({ hasText: `„${title}“: In Arbeit` });
+    await expect(toast).toBeVisible();
+    await press(toast.getByTestId('ui-toast-undo'), testInfo);
+
+    await expect(row.getByTestId('orders-row-status')).toHaveText('Geliefert');
+    await expect.poll(patches).toBe(2);
+    await expect(
+      page.getByTestId('ui-toast').filter({ hasText: `„${title}“: Geliefert` }),
+    ).toBeVisible();
+    await expectStatusAfterReload(page, orderId, 'Geliefert');
+  });
+
+  test('removes a changed order from a list filtered by status', async ({ page }, testInfo) => {
+    await openOrders(page, '?status=REQUESTED');
+    const total = (await page.getByTestId('orders-total').textContent()) ?? '';
+    const count = Number(/\d+/.exec(total)?.[0]);
+    const { row } = await firstOrder(page);
+    const response = page.waitForResponse((answer) => answer.request().method() === 'PATCH');
+
+    await chooseStatus(page, row, 'CONFIRMED', testInfo);
+    await response;
+
+    await expect(row).toHaveCount(0);
+    await expect(page.getByTestId('orders-total')).toHaveText(`${count - 1} Aufträge`);
+  });
+
+  test('sizes the status menu for the pointer of the device', async ({ page }, testInfo) => {
+    const minimum = isTouch(testInfo) ? 44 : 24;
+    await openOrders(page, '?status=IN_PROGRESS');
+    const { row } = await firstOrder(page);
+    const triggers = await page.getByTestId('orders-status-menu').filter({ visible: true }).all();
+    expect(triggers.length).toBeGreaterThan(0);
+    for (const trigger of triggers) {
+      const box = await boxOf(trigger);
+      expect(box.width).toBeGreaterThanOrEqual(minimum);
+      expect(box.height).toBeGreaterThanOrEqual(minimum);
+    }
+
+    await press(row.getByTestId('orders-status-menu'), testInfo);
+
+    const items = await page.getByTestId('ui-menu-item').all();
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      const box = await boxOf(item);
+      expect(box.width).toBeGreaterThanOrEqual(minimum);
+      expect(box.height).toBeGreaterThanOrEqual(minimum);
+    }
+    await noHorizontalScroll(page);
+  });
+
+  test('changes the status with a swipe', async ({ page }, testInfo) => {
+    test.skip(!isTouch(testInfo), 'The swipe is a touch gesture.');
+    const { row, orderId, title } = await orderWithStatus(page, 'REQUESTED');
+    const box = await row.boundingBox();
+    expect(box).not.toBeNull();
+    const { x, y, width, height } = box ?? { x: 0, y: 0, width: 0, height: 0 };
+    const from = { x: x + width * 0.85, y: y + height / 2 };
+
+    const gesture = await startTouch(page, from);
+    await gesture.move({ x: from.x - width * 0.3, y: from.y });
+
+    await expect(row.getByTestId('orders-swipe-label')).toHaveText('Bestätigt');
+    const moved = await row.boundingBox();
+    expect(moved?.x ?? x).toBeLessThan(x - width * 0.2);
+    await noHorizontalScroll(page);
+
+    await gesture.move({ x: from.x - width * 0.6, y: from.y });
+    await noHorizontalScroll(page);
+    await gesture.end();
+
+    await expect(row.getByTestId('orders-row-status')).toHaveText('Bestätigt');
+    await expect(
+      page.getByTestId('ui-toast').filter({ hasText: `„${title}“: Bestätigt` }),
+    ).toBeVisible();
+    await expect(row.getByTestId('orders-swipe-label')).toHaveCount(0);
+    expect(new URL(page.url()).pathname).toBe('/auftraege');
+    await expect(page.getByTestId('orders-detail')).toHaveCount(0);
+    await expectStatusAfterReload(page, orderId, 'Bestätigt');
+  });
+
+  test('cancels a short swipe', async ({ page }, testInfo) => {
+    test.skip(!isTouch(testInfo), 'The swipe is a touch gesture.');
+    const patches = countPatches(page);
+    await openOrders(page, '?status=REQUESTED');
+    const { row } = await firstOrder(page);
+    const before = await row.boundingBox();
+
+    await swipeLeft(page, row, 0.2);
+
+    await expect(row.getByTestId('orders-swipe-label')).toHaveCount(0);
+    await expect.poll(async () => (await row.boundingBox())?.x).toBeCloseTo(before?.x ?? 0, 0);
+    await expect(row.getByTestId('orders-row-status')).toHaveText('Angefragt');
+
+    await openOrders(page, '?status=DELIVERED');
+    const delivered = await firstOrder(page);
+    await swipeLeft(page, delivered.row, 0.6);
+
+    await expect(delivered.row.getByTestId('orders-swipe-label')).toHaveCount(0);
+    await expect(delivered.row.getByTestId('orders-row-status')).toHaveText('Geliefert');
+    expect(patches()).toBe(0);
+  });
+
+  test('scrolls the list with a vertical swipe', async ({ page }, testInfo) => {
+    test.skip(!isTouch(testInfo), 'The swipe is a touch gesture.');
+    const patches = countPatches(page);
+    await openOrders(page, '?status=REQUESTED');
+    const scroll = page.getByTestId('orders-scroll');
+    const { row } = await firstOrder(page);
+    const box = await row.boundingBox();
+    const from = {
+      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      y: (box?.y ?? 0) + (box?.height ?? 0),
+    };
+
+    const gesture = await startTouch(page, from);
+    await gesture.move({ x: from.x - 8, y: from.y - 200 }, 12);
+    await gesture.end();
+
+    await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await expect(row.getByTestId('orders-row-status')).toHaveText('Angefragt');
+    expect(patches()).toBe(0);
+  });
+
+  test('ignores a drag with the mouse', async ({ page }, testInfo) => {
+    test.skip(isTouch(testInfo), 'The mouse has no swipe action.');
+    const patches = countPatches(page);
+    await openOrders(page, '?status=REQUESTED');
+    const { row } = await firstOrder(page);
+    const box = await boxOf(row);
+    const start = await row.boundingBox();
+    const from = { x: (start?.x ?? 0) + box.width * 0.85, y: (start?.y ?? 0) + box.height / 2 };
+
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x - box.width * 0.6, from.y, { steps: 12 });
+    await expect(page.getByTestId('orders-swipe-label')).toHaveCount(0);
+    await page.mouse.up();
+
+    expect(await row.getAttribute('data-status')).toBe('REQUESTED');
+    expect(patches()).toBe(0);
+  });
+
+  test('shows the status menu in english', async ({ page }, testInfo) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem('studio-cockpit.language', 'en');
+    });
+    await openOrders(page, '?status=REQUESTED');
+    const { row, title } = await firstOrder(page);
+    const trigger = row.getByTestId('orders-status-menu');
+    await expect(trigger).toHaveAccessibleName(`Change status: ${title}`);
+
+    await press(trigger, testInfo);
+
+    await expect(page.getByTestId('ui-menu-item')).toHaveText(['Confirmed', 'Cancelled']);
   });
 });
 
@@ -612,6 +957,32 @@ test.describe('slow network', () => {
     await expect(rows(page)).toHaveCount(0);
     await expect(rows(page).first()).toBeVisible();
     await expect(loading).toHaveCount(0);
+  });
+  test('changes the status with the menu before the server answers', async ({ page }, testInfo) => {
+    await openOrders(page, '?status=REQUESTED');
+    const { row, orderId, title } = await firstOrder(page);
+    const trigger = row.getByTestId('orders-status-menu');
+    await expect(trigger).toHaveAccessibleName(`Status ändern: ${title}`);
+
+    await press(trigger, testInfo);
+
+    const items = page.getByTestId('ui-menu-item');
+    await expect(items).toHaveText(['Bestätigt', 'Storniert']);
+    expect(
+      await items.evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute('data-value')),
+      ),
+    ).toEqual(['CONFIRMED', 'CANCELLED']);
+    const response = page.waitForResponse((answer) => answer.request().method() === 'PATCH');
+    await press(items.first(), testInfo);
+
+    await expect(row.getByTestId('orders-row-status')).toHaveText('Bestätigt', { timeout: 500 });
+    const toast = page.getByTestId('ui-toast').filter({ hasText: `„${title}“: Bestätigt` });
+    await expect(toast).toBeVisible();
+    await expect(toast.getByTestId('ui-toast-undo')).toBeVisible();
+    await response;
+
+    await expectStatusAfterReload(page, orderId, 'Bestätigt');
   });
 });
 
