@@ -40,10 +40,13 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 
 | Modul | Inhalt | Nutzt |
 |---|---|---|
-| `apps/web/src/features/<feature>/` | Bildschirme, `route.tsx`, `messages/`, Tests eines Features | `ui`, `api`, `i18n`, `packages/schema` |
-| `apps/web/src/app/` | Router, Bildschirm „Seite nicht gefunden“ | Features nur über `import.meta.glob` |
+| `apps/web/src/features/<feature>/` | Bildschirme, `route.tsx`, `messages/`, Tests eines Features | `ui`, `api`, `i18n`, `packages/schema`, aus `shell` nur den Typ `NavigationEntry` |
+| `apps/web/src/app/` | Router, Bildschirm „Seite nicht gefunden“ | `shell`, Features nur über `import.meta.glob` |
+| `apps/web/src/shell/` | App-Shell als Layout-Route: Navigation, Sprachauswahl, Auswahl des Farbschemas, Region der Meldungen | `ui`, `i18n` |
+| `apps/web/src/styles/` | CSS-Variablen in hellem und dunklem Farbschema (`light-dark()`), globale Regeln, Schicht `@layer ui-sdk`; einmal in `main.tsx` importiert | – |
+| `apps/web/src/ui/` | Gemeinsame Bausteine (Button, Field, Dialog, Drawer, Meldung mit `showToast`, Skeleton, Leer- und Fehlerzustand) auf Basis des UI SDK (ADR 0007), `messages/` mit Namespace `ui` | `@ui-sdk/react`, `@ui-sdk/core` (nur hier), `i18n` |
 | `apps/web/src/api/` | HTTP-Client mit Prüfung gegen das Schema | `packages/schema` |
-| `apps/web/src/i18n/` | i18n-Instanz, Texte je Feature über `import.meta.glob` | – |
+| `apps/web/src/i18n/` | i18n-Instanz, Texte je Feature und je Modul (`app`, `shell`, `ui`) über `import.meta.glob` | – |
 | `packages/mock-api/src/<feature>/` | `handlers.ts`, Datenzugriff und Tests eines Features | `db`, `platform`, `packages/schema` |
 | `packages/mock-api/src/db/` | Schema der IndexedDB mit Versionsnummer (`SCHEMA_VERSION` 2), Upgrade-Schritte je Version | `packages/schema` (Typen) |
 | `contracts/api/` | erzeugte OpenAPI-Datei, nie von Hand geändert | erzeugt aus `packages/schema/src/openapi.ts` |

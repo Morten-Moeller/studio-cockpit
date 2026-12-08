@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
+import { ToastRegion } from '../ui/ToastRegion.tsx';
 import styles from './AppShell.module.css';
 import { ColorSchemeSelect } from './ColorSchemeSelect.tsx';
 import { LanguageSelect } from './LanguageSelect.tsx';
@@ -42,6 +43,7 @@ export function AppShell({ entries }: AppShellProps) {
       >
         <Outlet />
       </main>
+      <ToastRegion />
     </div>
   );
 }

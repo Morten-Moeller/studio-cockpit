@@ -2,8 +2,8 @@
   "title": "Studio Cockpit",
   "loading": "Demo-Status wird geladen …",
   "error": {
-    "text": "Der Demo-Status konnte nicht geladen werden.",
-    "retry": "Erneut versuchen"
+    "title": "Demo-Status nicht verfügbar",
+    "text": "Der Demo-Status konnte nicht geladen werden."
   },
   "status": {
     "heading": "Demo-Status",

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
-import { classNames } from './classNames.ts';
+import { classNames } from '../ui/classNames.ts';
 import type { NavigationEntry } from './navigation.ts';
 import styles from './Navigation.module.css';
 

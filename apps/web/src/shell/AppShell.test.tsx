@@ -1,3 +1,4 @@
+import '../test/uiSdk.ts';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
@@ -76,6 +77,14 @@ describe('AppShell', () => {
     expect(document.querySelectorAll('main')).toHaveLength(1);
     expect(main.id).toBe('content');
     expect(main.contains(screen.getByTestId('first-screen'))).toBe(true);
+  });
+
+  it('renders the region of the notifications once', async () => {
+    await renderShell('/');
+
+    const region = screen.getByTestId('ui-toast-region');
+    expect(screen.getAllByTestId('ui-toast-region')).toHaveLength(1);
+    expect(screen.getByTestId('shell-main').contains(region)).toBe(false);
   });
 
   it('moves the focus to the content with the skip link', async () => {

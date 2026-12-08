@@ -36,9 +36,14 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   directory.
 - Screens render no `<main>`; the shell owns the one `<main>` (`UnsupportedBrowserScreen` is
   outside the router and keeps its own).
-- Shared UI parts go to `apps/web/src/ui/` (Spec 0004). Feature code imports UI parts from there,
-  not from `@ui-sdk/react` (ADR 0007).
-- Import direction: `app` → `shell` → `i18n`; `features` → `ui`, `api`, `i18n` → packages. A
+- Shared UI parts go to `apps/web/src/ui/` (Spec 0004): `Button`, `Field`, `Dialog`, `Drawer`,
+  `showToast` with `ToastRegion`, `Skeleton`, `EmptyState` and `ErrorState`. Feature code imports UI
+  parts from there, not from `@ui-sdk/react` (ADR 0007). Only files in `apps/web/src/ui/` import
+  `@ui-sdk/react` or `@ui-sdk/core`; tests are exempt (geprüft: `apps/web/src/ui/imports.test.ts`).
+- A notification is shown with `showToast({ title, description, undo })` from
+  `apps/web/src/ui/toast.ts`. The shell renders the one `ToastRegion`. `undo` only calls the given
+  function; a feature restores its own state there.
+- Import direction: `app` → `shell` → `ui` → `i18n`; `features` → `ui`, `api`, `i18n` → packages. A
   feature imports only the type `NavigationEntry` from `shell`. A feature does not import another
   feature. `app` imports features only through `import.meta.glob`. The packages do not import
   `apps/web` (geprüft: eslint `no-restricted-imports`).
@@ -78,7 +83,7 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - i18n: `i18next` with `react-i18next`. Texts are in
   `apps/web/src/features/<feature>/messages/de.json` and `en.json`; the namespace is the feature
   directory (`useTranslation('start')`), `app` for `apps/web/src/app/`, `shell` for
-  `apps/web/src/shell/`. A new text gets both
+  `apps/web/src/shell/`, `ui` for `apps/web/src/ui/`. A new text gets both
   languages in the same change. A key is used only in the directory that has its `messages/`.
   - No text in JSX (geprüft: eslint `no-restricted-syntax`).
   - No missing and no unused key (geprüft: `scripts/check-messages.ts` in `make lint`).
@@ -88,7 +93,11 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - Accessibility: keyboard reachable, labelled controls (geprüft: eslint `jsx-a11y` strict).
   Findings on colour values are reported, not fixed.
 - Elements that end-to-end tests drive have a `data-testid` with the feature name as prefix
-  (`start-retry`), `shell-` in `apps/web/src/shell/`.
+  (`start-retry`), `shell-` in `apps/web/src/shell/`, `ui-` in `apps/web/src/ui/`.
+- `apps/web/src/styles/global.css` starts with `@layer ui-sdk;`, so the own rules win over the CSS
+  that the UI SDK adds. The colour behind a dialog and a drawer is `var(--color-backdrop)`.
+- A component test that renders a part of `apps/web/src/ui/` imports `apps/web/src/test/uiSdk.ts`
+  first: the jsdom additions from the test guide of the UI SDK and `__UI_SDK_STRICT__`.
 
 ## Quality
 
