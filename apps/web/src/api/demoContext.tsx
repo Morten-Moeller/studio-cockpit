@@ -1,6 +1,8 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { Demo } from '@studio-cockpit/mock-api/browser';
 
+export type NetworkSettings = ReturnType<Demo['readNetworkSettings']>;
+
 const DemoContext = createContext<Demo | undefined>(undefined);
 
 interface DemoProviderProps {

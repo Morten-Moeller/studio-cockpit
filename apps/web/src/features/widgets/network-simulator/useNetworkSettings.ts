@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { NetworkSettings } from '@studio-cockpit/mock-api/browser';
-import { useDemo } from '../../../api/demoContext.tsx';
+import { useDemo, type NetworkSettings } from '../../../api/demoContext.tsx';
 import { showToast } from '../../../ui/toast.ts';
 
 const SETTINGS_KEY = ['network-settings'] as const;
