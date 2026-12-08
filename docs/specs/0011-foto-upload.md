@@ -1,7 +1,7 @@
 ---
 id: "0011"
 title: Foto-Upload am Auftrag
-status: in Arbeit
+status: Review
 risk: medium
 adrs: []
 owner: Morten Möller
@@ -99,7 +99,7 @@ Technische Begriffe:
 | A12 | Object-URLs: Jede für eine Vorschau erzeugte Object-URL wird freigegeben, wenn ihr Eintrag die Warteschlange verlässt, und spätestens beim Verlassen des Auftragsdetails; nach Abschluss aller Uploads ist die Zahl der Aufrufe von `URL.revokeObjectURL` gleich der von `URL.createObjectURL`. | Test, Browser (End-to-End, alle fünf Projekte, Zählung über `addInitScript`) |
 | A13 | Ablehnung im Browser ohne Anfrage an die API: eine Datei vom Typ `text/plain` oder `image/svg+xml` erhält `orders-photos-queue-error` „Dateityp nicht erlaubt (JPEG, PNG, WebP)“; eine Datei, die sich nicht dekodieren lässt, „Bild kann nicht gelesen werden“; ein Ergebnis über `PHOTO_MAX_BYTES` „Datei zu groß“. Fehlerhafte Einträge bleiben mit `orders-photos-queue-dismiss` stehen, die anderen Dateien laufen weiter. | Browser (End-to-End, alle fünf Projekte), Test |
 | A14 | Obergrenze: Eine Auswahl von 21 Dateien bei 0 Fotos lädt 20 hoch, die 21. erhält „Höchstens 20 Fotos je Auftrag“; danach sind `orders-photos-choose`, `orders-photos-camera` und die Ablage deaktiviert (`aria-disabled`/`disabled`), mit Hinweis `orders-photos-limit`. Antwortet die API 409, 413 oder 415, zeigt der Eintrag den passenden Text (nach `errorCode`). | Browser (End-to-End, alle fünf Projekte), Test |
-| A15 | Fehler beim Upload: Nach dem Einschalten einer Fehlerquote von 100 % im Netzwerk-Simulator (Karte im Dashboard, Rückweg zum Auftrag über „Zurück“ des Browsers) zeigt eine neue Datei `orders-photos-queue-error` „Hochladen fehlgeschlagen“ mit `orders-photos-queue-retry`; nach dem Ausschalten lädt `orders-photos-queue-retry` dieselbe verkleinerte Datei ohne neue Auswahl hoch. Scheitert das Lesen der Fotoliste ohne Daten im Cache, zeigt der Abschnitt `orders-photos-error` mit `orders-photos-retry`. Ein Miniaturbild, das nicht lädt, zeigt `orders-photos-item-broken` statt eines kaputten Bildes. | Browser (End-to-End, alle fünf Projekte, Upload), Test (Liste, Miniaturbild) |
+| A15 | Fehler beim Upload: Nach dem Einschalten einer Fehlerquote von 100 % im Netzwerk-Simulator (Karte im Dashboard, Rückweg zum Auftrag über „Zurück“ des Browsers) zeigt eine neue Datei `orders-photos-queue-error` „Hochladen fehlgeschlagen“ mit `orders-photos-queue-retry`; nach dem Ausschalten lädt `orders-photos-queue-retry` dieselbe verkleinerte Datei ohne neue Auswahl hoch. Scheitert das Lesen der Fotoliste ohne Daten im Cache, zeigt der Abschnitt `orders-photos-error` mit `orders-photos-retry`. Ein Miniaturbild, das nicht lädt, zeigt `orders-photos-item-broken` statt eines kaputten Bildes. | Browser (Upload-Fehler) + Test (Erneut versuchen, Liste, Miniaturbild) |
 | A16 | Löschen: `orders-photos-delete` eines Fotos öffnet einen Dialog mit dem Dateinamen; „Abbrechen“ und `Escape` schließen ihn ohne Änderung, der Fokus geht zurück auf den Knopf; `orders-photos-delete-confirm` entfernt das Foto, zeigt einen Toast „Foto gelöscht“, setzt den Fokus auf das nächste Foto oder auf `orders-photos-choose` und zählt `orders-photos-count` herunter; nach Neuladen bleibt es entfernt. Ein Fehler beim Löschen zeigt `orders-photos-delete-error` im Dialog, das Foto bleibt. | Browser (End-to-End, alle fünf Projekte), Test |
 | A17 | Bedienung: Bei `pointer: coarse` sind `orders-photos-choose`, `orders-photos-camera`, jedes `orders-photos-delete`, `orders-photos-queue-retry` und `orders-photos-queue-dismiss` mindestens 44 × 44 px groß, bei `pointer: fine` mindestens 24 × 24 px. Per `Tab` sind Auswahl, Kamera (falls vorhanden) und jeder Löschen-Knopf erreichbar, mit sichtbarem Fokus; `Enter` auf `orders-photos-choose` öffnet die Dateiauswahl (`filechooser`-Ereignis). Keine Funktion nur über Hover oder nur über Drag & drop. Die Seite scrollt in keinem Projekt waagerecht. | Browser (End-to-End, alle fünf Projekte) |
 | A18 | Jeder Text des Abschnitts steht in `apps/web/src/features/orders/photos/messages/de.json` und `en.json`; mit Sprache Englisch zeigt er „Photos“ und „0 of 20 photos“. `make lint` meldet keinen fehlenden und keinen unbenutzten Schlüssel. Jedes `data-testid` beginnt mit `orders-photos-`, jeder Query-Schlüssel mit `photos`. | Aufruf (`make lint`, `grep`), Browser (End-to-End) |
@@ -264,7 +264,7 @@ Tests:
 | A12 | `apps/web/e2e/uploads.spec.ts`: revokes every preview url; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: revokes the preview urls on unmount |
 | A13 | `apps/web/e2e/uploads.spec.ts`: rejects a file that is not an image of an allowed type; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: rejects a file that cannot be decoded; rejects a result larger than the limit |
 | A14 | `apps/web/e2e/uploads.spec.ts`: uploads twenty photos and rejects the next one; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: shows the text of the error code of the upload (eine Zeile je 409, 413, 415) |
-| A15 | `apps/web/e2e/uploads.spec.ts`: shows the upload error and retries the same file; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: shows the error state of the photo list and retries; shows a placeholder for a thumbnail that does not load |
+| A15 | `apps/web/e2e/uploads.spec.ts`: shows the upload error and offers a retry; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: retries the same downscaled file after an upload error; shows the error state of the photo list and retries; shows a placeholder for a thumbnail that does not load |
 | A16 | `apps/web/e2e/uploads.spec.ts`: deletes a photo after the confirmation; keeps the photo when the dialog is closed; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: keeps the photo when the deletion fails |
 | A17 | `apps/web/e2e/uploads.spec.ts`: makes every photo control large enough for the pointer; reaches every photo control with the keyboard |
 | A18 | Aufruf: `make lint`; `grep -rho 'data-testid="[^"]*"' apps/web/src/features/orders/photos/` nur mit Präfix `orders-photos-`; `apps/web/e2e/uploads.spec.ts`: shows the photo section in english |
@@ -305,6 +305,13 @@ erste Eintrag der Liste (`orders-row-link`), keine feste Id. Contracts zu erzeug
 - [x] Neue Texte in `project-rules/` (z. B. Fortschritt in Phasen, `sendForm` unter „Writes“,
   Unterverzeichnis eines Features mit eigenem Namespace): Diese Spec ändert `project-rules/`
   nicht. Empfehlung: Nachtrag in einer eigenen kleinen Spec nach Welle 6. → Wie empfohlen. (Morten Möller, 2026-12-08)
+- [x] A15 im Browser: Die Karte des Netzwerk-Simulators gibt es nur im Dashboard; beim Verlassen
+  des Auftragsdetails geht die Warteschlange verloren (lokaler Zustand, A12 gibt die Object-URLs
+  frei). „Erneut versuchen“ nach dem Ausschalten ist im Browser deshalb nicht prüfbar. Empfehlung:
+  Der Browser prüft die Fehleranzeige mit Knopf „Erneut versuchen“ und Vorschau, der
+  Komponententest das erneute Hochladen derselben verkleinerten Datei. → Wie empfohlen; Prüfung von
+  A15: „Browser (Upload-Fehler) + Test (Erneut versuchen, Liste, Miniaturbild)“. (Morten Möller,
+  2026-12-08)
 
 ## Verifikationsplan
 
