@@ -12,7 +12,7 @@ target names; the project fills them with its tools.
 | `make typecheck` | static types | stub, exits 1 with a message | yes, required |
 | `make lint` | style and static rules | stub, exits 1 with a message | yes, required |
 | `make sast` | static application security testing, secrets | `semgrep --config auto`, `gitleaks detect` | optional additions |
-| `make deps` | known vulnerabilities in dependencies, release lines of the stack | `osv-scanner` over the lock files, `stack-check.sh` over `stack` in `harness/config.yml` | the list `stack`, optional additions |
+| `make deps` | known vulnerabilities in dependencies, release lines of the stack | `deps-scan.sh` (`osv-scanner` over the lock files, blocking from `deps_fail_severity`), `stack-check.sh` over `stack` in `harness/config.yml` | the list `stack`, `deps_fail_severity`, optional additions |
 | `make drift` | committed generated files match their source | runs `contracts_generate_target` of `harness/config.yml`, passes when it is empty | the generator target |
 | `make check` | all of the above | fixed | no |
 | `make e2e` | user flows against the running application | stub that prints "no end-to-end tests configured" and exits 0 | optional; in CI only with `e2e_in_ci: true` |
@@ -51,7 +51,8 @@ the base branch):
 - `drift` runs only with `contracts_generate_target`, `e2e` only with `e2e_in_ci: true`; the config
   of the pull request may switch either on, never off.
 - Gate files: `Makefile`, `*.mk`, `harness/risk-matrix.yml`, `harness/scripts/gate-scope.sh`,
-  `harness/scripts/stack-check.sh`, `harness/scripts/drift.sh`, `.github/workflows/`,
+  `harness/scripts/stack-check.sh`, `harness/scripts/drift.sh`, `harness/scripts/deps-scan.sh`,
+  `.github/workflows/`,
   `.github/actions/`.
 - A push to a pull request whose commits since the push before change only documents takes over
   the result `success` of each gate on the commit before (the push of `verify`, the push that
@@ -83,14 +84,39 @@ Both defaults are stack-neutral and read the repository as files. They need no b
   `minimumReleaseAge: 10080`, `blockExoticSubdeps: true` and `trustPolicy: no-downgrade`.
 - **gitleaks** (`gitleaks detect --no-banner --redact`): secrets in the history and the tree. A
   `.gitleaks.toml` allowlist is project-owned and reviewed like code.
-- **OSV-Scanner** (`osv-scanner scan --recursive .`): lock files of every ecosystem against the OSV
-  database, which holds the CVE and GHSA advisories. `osv-scanner.toml` holds ignores with an
+- **OSV-Scanner** (`harness/scripts/deps-scan.sh`, decision 0025): `osv-scanner scan source
+  --recursive` over the lock files of every ecosystem against the OSV database, which holds the CVE
+  and GHSA advisories. A finding fails the gate from the CVSS level `deps_fail_severity` in
+  `harness/config.yml` on (`medium` by default: from 4.0); a lower one is a note in the output. A
+  finding without a score fails. Each line names the fixed versions of the advisory.
+  `osv-scanner.toml` holds ignores with an
   expiry date and a reason.
 
 Dependabot (`.github/dependabot.yml`) opens the update PRs; `deps` is the gate that catches what is
 already in the tree. The file is project-owned: the skeleton spec adds the package ecosystems of
 the project (npm, maven, gradle, nuget, gomod, pip, docker), otherwise Dependabot updates only the
 GitHub Actions. `setup-repo.sh` turns on Dependabot alerts and security updates.
+
+## Security fix younger than the release age
+
+`minimumReleaseAge` in `pnpm-workspace.yaml` (or the cooldown of another package manager) keeps a
+new version out for seven days. When `deps` fails on a finding whose fixed version is younger than
+that, both rules block each other (decision 0025). The fix goes in at once:
+
+1. Take the version from `behoben in` of the `deps` output: the fixed version of the advisory for
+   this package. Package and version both come from the advisory (`affected[].package`). Never a
+   range, never a package name without a version.
+2. Add exactly `<package>@<version>` to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, then
+   update the package (`pnpm update <package>`). Other package managers: their exclude list for the
+   cooldown, with the same rule.
+3. The PR body gets the line `Gate-Änderung: <advisory id>, <package>@<version> behebt die Lücke,
+   jünger als minimumReleaseAge`. The code review checks that the advisory names this package and
+   this version as fixed; any other entry is a blocking finding.
+4. The entry has no effect once the version is older than the release age. A later pull request
+   that changes the file removes it.
+
+Not covered: a version that `trustPolicy` blocks (a missing provenance is a signal of a takeover,
+not of age), and a finding below `deps_fail_severity`, which does not block.
 
 ## Stack versions
 

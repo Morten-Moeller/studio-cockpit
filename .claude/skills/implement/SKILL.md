@@ -74,7 +74,9 @@ in its own git worktree:
    failed. Still busy after the wait: try again; note it when it stays busy.
 3. A failing gate caused by this change: fix the change. A gate that fails on the base branch as
    well: report it with its output and stop. Never edit a gate, a test of someone else, an ignore
-   file or a threshold.
+   file or a threshold. `deps` blocks on a finding whose fixed version is younger than
+   `minimumReleaseAge`: follow `harness/quality-gates.md`, section "Security fix younger than the
+   release age" (decision 0025); that is no stop.
 4. `harness/scripts/risk-level.sh --base origin/<default_branch> --include-working-tree --format
    text`. A level above the one in the spec: **stop and ask** (continue with the higher level, or
    change the approach).
