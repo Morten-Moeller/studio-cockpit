@@ -1,7 +1,7 @@
 ---
 id: "0006"
 title: Auftragsliste
-status: approved
+status: Review
 risk: medium
 adrs: []
 owner: Morten Möller
@@ -229,6 +229,7 @@ Dateien:
 - `apps/web/src/features/orders/messages/de.json`: neu
 - `apps/web/src/features/orders/messages/en.json`: neu
 - `apps/web/e2e/orders.spec.ts`: neu
+- `eslint.config.js`: ändern, `react-hooks/incompatible-library` nur für `apps/web/src/features/orders/useOrderVirtualizer.ts` aus (Antwort in `Offene Fragen`)
 - `docs/specs/0006-auftragsliste.md`: neu
 - `docs/roadmap.md`: ändern, Wellen ab 4 neu geplant (Freigabe dieser Welle)
 
@@ -324,6 +325,13 @@ Contracts zu erzeugen: keine.
   Virtualisierung innerhalb einer Seite (bis 100 Zeilen) oder `useInfiniteQuery` mit Nachladen
   beim Scrollen (Seite nicht in der URL). Empfehlung: Seiten; die Roadmap verlangt die Seite in
   der URL, und ein geteilter Link zeigt genau dieselben Aufträge. → Seiten. (Morten Möller, 2026-12-08)
+
+- [x] Lint-Warnung `react-hooks/incompatible-library` für `useVirtualizer`
+  (`eslint-plugin-react-hooks` 7.1.1, `make lint` mit `--max-warnings 0`): Optionen (a) Regel nur
+  für `apps/web/src/features/orders/useOrderVirtualizer.ts` in `eslint.config.js` abschalten, mit
+  `Gate-Änderung` im PR, (b) eigener Hook um die Klasse `Virtualizer`, (c) keine Virtualisierung.
+  → (a), Regel nur für `useOrderVirtualizer.ts` auf `off`, PR mit `Gate-Änderung`. (Morten Möller,
+  2026-12-08)
 
 ## Verifikationsplan
 

@@ -77,6 +77,10 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.strict],
   },
   {
+    files: ['apps/web/src/features/orders/useOrderVirtualizer.ts'],
+    rules: { 'react-hooks/incompatible-library': 'off' },
+  },
+  {
     files: ['apps/web/src/**/*.tsx'],
     ignores: ['**/*.test.tsx'],
     rules: { 'no-restricted-syntax': ['error', ...textInJsx] },

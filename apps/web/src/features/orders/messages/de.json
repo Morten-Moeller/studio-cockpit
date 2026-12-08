@@ -1,0 +1,126 @@
+{
+  "navigation": {
+    "label": "Aufträge"
+  },
+  "title": "Aufträge",
+  "total_one": "{{formattedCount}} Auftrag",
+  "total_other": "{{formattedCount}} Aufträge",
+  "loading": "Aufträge werden geladen …",
+  "error": {
+    "title": "Aufträge nicht geladen",
+    "text": "Die Aufträge konnten nicht geladen werden."
+  },
+  "empty": {
+    "none": {
+      "title": "Noch keine Aufträge",
+      "text": "Hier stehen die Aufträge, sobald es welche gibt."
+    },
+    "noResults": {
+      "title": "Keine Treffer",
+      "text": "Kein Auftrag passt zu Suche und Filtern.",
+      "reset": "Suche und Filter entfernen"
+    }
+  },
+  "search": {
+    "label": "Aufträge durchsuchen",
+    "placeholder": "Titel, Kunde oder Ort"
+  },
+  "filter": {
+    "open": "Filter",
+    "title": "Aufträge filtern",
+    "description": "Jede Änderung wirkt sofort auf die Liste.",
+    "status": "Auftragsstatus",
+    "customer": "Kunde",
+    "from": "Shooting ab",
+    "to": "Shooting bis",
+    "all": "Alle",
+    "reset": "Filter zurücksetzen"
+  },
+  "chip": {
+    "list": "Aktive Filter",
+    "status": "Status: {{value}}",
+    "customer": "Kunde: {{value}}",
+    "from": "Ab {{value}}",
+    "to": "Bis {{value}}",
+    "remove": "Filter {{label}} entfernen"
+  },
+  "sort": {
+    "label": "Sortieren nach",
+    "shootAt": "Termin",
+    "createdAt": "Erstellt",
+    "title": "Titel",
+    "customerName": "Kunde",
+    "fee": "Honorar",
+    "status": "Status"
+  },
+  "direction": {
+    "label": "Reihenfolge",
+    "ascending": "Aufsteigend",
+    "descending": "Absteigend"
+  },
+  "status": {
+    "requested": "Angefragt",
+    "confirmed": "Bestätigt",
+    "inProgress": "In Arbeit",
+    "delivered": "Geliefert",
+    "cancelled": "Storniert"
+  },
+  "shootType": {
+    "portrait": "Porträt",
+    "wedding": "Hochzeit",
+    "event": "Event",
+    "product": "Produkt",
+    "realEstate": "Immobilie"
+  },
+  "column": {
+    "shootAt": "Termin",
+    "title": "Titel",
+    "customer": "Kunde",
+    "status": "Status",
+    "fee": "Honorar",
+    "shootType": "Shooting-Art",
+    "location": "Ort"
+  },
+  "pagination": {
+    "label": "Seiten",
+    "position": "Seite {{page}} von {{total}}",
+    "previous": "Vorige Seite",
+    "next": "Nächste Seite",
+    "pageSize": "Je Seite"
+  },
+  "detail": {
+    "back": "Zurück zur Liste",
+    "placeholder": "Einen Auftrag aus der Liste wählen, um ihn hier zu sehen.",
+    "loading": "Auftrag wird geladen …",
+    "notFound": {
+      "title": "Auftrag nicht gefunden",
+      "text": "Diesen Auftrag gibt es nicht.",
+      "link": "Zur Auftragsliste"
+    },
+    "error": {
+      "title": "Auftrag nicht geladen",
+      "text": "Der Auftrag konnte nicht geladen werden."
+    },
+    "customerHeading": "Kunde",
+    "customerLoading": "Kunde wird geladen …",
+    "duration_one": "{{count}} Minute",
+    "duration_other": "{{count}} Minuten",
+    "field": {
+      "status": "Status",
+      "shootType": "Shooting-Art",
+      "shootAt": "Termin",
+      "duration": "Dauer",
+      "location": "Ort",
+      "fee": "Honorar",
+      "notes": "Notizen",
+      "personCount": "Personen",
+      "guestCount": "Gäste",
+      "eventName": "Veranstaltung",
+      "attendeeCount": "Teilnehmende",
+      "productCount": "Produkte",
+      "roomCount": "Räume",
+      "customerName": "Name",
+      "email": "E-Mail"
+    }
+  }
+}

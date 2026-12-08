@@ -1,0 +1,137 @@
+.scroll {
+  position: relative;
+  height: max(20rem, 60dvh);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.scroll[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.table {
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr)
+    minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+}
+
+.header {
+  min-width: 0;
+  padding-block: var(--space-1);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--size-target);
+  min-height: var(--size-target);
+  max-width: 100%;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  text-align: start;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  background-color: var(--color-accent-soft);
+}
+
+.header[aria-sort='ascending'] .sortButton::after {
+  content: '↑' / '';
+  margin-inline-start: var(--space-1);
+}
+
+.header[aria-sort='descending'] .sortButton::after {
+  content: '↓' / '';
+  margin-inline-start: var(--space-1);
+}
+
+.body {
+  position: relative;
+  width: 100%;
+}
+
+.bodyRow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bodyRow:hover,
+.bodyRow[aria-current='true'] {
+  background-color: var(--color-accent-soft);
+}
+
+.cell {
+  min-width: 0;
+  padding-block: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowLink {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--size-target);
+  min-height: var(--size-target);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowLink::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.wideOnly {
+  display: none;
+}
+
+@media (width >= 1280px) {
+  .row {
+    grid-template-columns:
+      minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr)
+      minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .wideOnly {
+    display: block;
+  }
+}
