@@ -1,0 +1,126 @@
+{
+  "navigation": {
+    "label": "Orders"
+  },
+  "title": "Orders",
+  "total_one": "{{formattedCount}} order",
+  "total_other": "{{formattedCount}} orders",
+  "loading": "Loading orders …",
+  "error": {
+    "title": "Orders not loaded",
+    "text": "The orders could not be loaded."
+  },
+  "empty": {
+    "none": {
+      "title": "No orders yet",
+      "text": "The orders show here as soon as there are some."
+    },
+    "noResults": {
+      "title": "No results",
+      "text": "No order matches the search and the filters.",
+      "reset": "Remove search and filters"
+    }
+  },
+  "search": {
+    "label": "Search orders",
+    "placeholder": "Title, customer or location"
+  },
+  "filter": {
+    "open": "Filter",
+    "title": "Filter orders",
+    "description": "Every change applies to the list at once.",
+    "status": "Order status",
+    "customer": "Customer",
+    "from": "Shoot from",
+    "to": "Shoot until",
+    "all": "All",
+    "reset": "Reset filters"
+  },
+  "chip": {
+    "list": "Active filters",
+    "status": "Status: {{value}}",
+    "customer": "Customer: {{value}}",
+    "from": "From {{value}}",
+    "to": "Until {{value}}",
+    "remove": "Remove filter {{label}}"
+  },
+  "sort": {
+    "label": "Sort by",
+    "shootAt": "Shoot date",
+    "createdAt": "Created",
+    "title": "Title",
+    "customerName": "Customer",
+    "fee": "Fee",
+    "status": "Status"
+  },
+  "direction": {
+    "label": "Order",
+    "ascending": "Ascending",
+    "descending": "Descending"
+  },
+  "status": {
+    "requested": "Requested",
+    "confirmed": "Confirmed",
+    "inProgress": "In progress",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "shootType": {
+    "portrait": "Portrait",
+    "wedding": "Wedding",
+    "event": "Event",
+    "product": "Product",
+    "realEstate": "Real estate"
+  },
+  "column": {
+    "shootAt": "Shoot date",
+    "title": "Title",
+    "customer": "Customer",
+    "status": "Status",
+    "fee": "Fee",
+    "shootType": "Shoot type",
+    "location": "Location"
+  },
+  "pagination": {
+    "label": "Pages",
+    "position": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageSize": "Per page"
+  },
+  "detail": {
+    "back": "Back to the list",
+    "placeholder": "Select an order in the list to see it here.",
+    "loading": "Loading order …",
+    "notFound": {
+      "title": "Order not found",
+      "text": "This order does not exist.",
+      "link": "To the order list"
+    },
+    "error": {
+      "title": "Order not loaded",
+      "text": "The order could not be loaded."
+    },
+    "customerHeading": "Customer",
+    "customerLoading": "Loading customer …",
+    "duration_one": "{{count}} minute",
+    "duration_other": "{{count}} minutes",
+    "field": {
+      "status": "Status",
+      "shootType": "Shoot type",
+      "shootAt": "Shoot date",
+      "duration": "Duration",
+      "location": "Location",
+      "fee": "Fee",
+      "notes": "Notes",
+      "personCount": "People",
+      "guestCount": "Guests",
+      "eventName": "Event",
+      "attendeeCount": "Attendees",
+      "productCount": "Products",
+      "roomCount": "Rooms",
+      "customerName": "Name",
+      "email": "Email"
+    }
+  }
+}

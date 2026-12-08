@@ -102,7 +102,13 @@ Welle getrennte Bereiche ändern, legt 0001 drei Dinge fest:
 
 Das Datenmodell (Zod-Schemas und IndexedDB-Schema mit Versionsnummer) entsteht in 0002. Braucht
 eine spätere Spec eine neue Version des IndexedDB-Schemas, läuft sie allein in ihrer Welle
-(`wave_exclusive`). Nach Welle 5 ist die Demo vorzeigbar; die Wellen 6 und 7 sind Feinschliff.
+(`wave_exclusive`). Nach Welle 6 ist die Demo vorzeigbar; die Wellen 7 und 8 sind Feinschliff.
+
+Am 2026-12-08 umgeplant: 0007 von Welle 4 nach Welle 6, weil 0007 und 0008 beide den
+Schreib-Helfer in `apps/web/src/api/http.ts` und 0006 und 0007 beide
+`packages/mock-api/src/customers/` ändern würden; an 0007 hängt keine andere Spec. Welle 5
+hätte mit 0011 vier Specs gehabt (`parallel_max: 3`), 0011 folgt deshalb in Welle 6, 0012 bis
+0015 je eine Welle später.
 
 | Spec | Titel | Welle | Hängt ab von | Bereiche | Risiko |
 |---|---|---|---|---|---|
@@ -112,16 +118,16 @@ eine spätere Spec eine neue Version des IndexedDB-Schemas, läuft sie allein in
 | 0004 | Gemeinsame Bausteine auf Basis des UI SDK: Button, Field, Dialog und Drawer mit Fokusführung, Toast mit Rückgängig, Skeleton, Leer- und Fehlerzustand | 3 | 0003 | `apps/web/src/ui/`, `docs/architecture/overview.md` (Module `shell`, `styles`, `ui`) | medium |
 | 0005 | Demo-Backend: Beispieldaten je Browser, Zurücksetzen auf den Anfangszustand, Netzwerk-Simulator (Latenz, Fehlerquote, Offline) als Logik in der Mock-API ohne Bedienfeld, Einstellung für End-to-End-Tests, einheitliches Fehlerformat | 3 | 0002 | `packages/mock-api/src/platform/`, `packages/mock-api/src/seed/` | medium |
 | 0006 | Auftragsliste: Sortieren, Filtern, Suche mit Debounce, Paginierung über die API, Zustand in der URL, Virtualisierung; Tabelle ab Tablet, Karten auf Phone, Master-Detail auf Wide | 4 | 0004, 0005 | `packages/mock-api/src/orders/`, `apps/web/src/features/orders/` | medium |
-| 0007 | Briefing-Formular: mehrere Schritte, bedingte Felder, Validierung mit dem gemeinsamen Schema, Entwurf automatisch über die API gespeichert, nach Neuladen fortsetzbar und in einem zweiten Tab aktuell, Fehlerübersicht, Warnung bei ungespeicherten Änderungen | 4 | 0004, 0005 | `packages/mock-api/src/briefing/`, `apps/web/src/features/briefing/` | medium |
+| 0007 | Briefing-Formular: mehrere Schritte, bedingte Felder, Validierung mit dem gemeinsamen Schema, Entwurf automatisch über die API gespeichert, nach Neuladen fortsetzbar und in einem zweiten Tab aktuell, Fehlerübersicht, Warnung bei ungespeicherten Änderungen | 6 | 0004, 0005 | `packages/mock-api/src/briefing/`, `packages/mock-api/src/customers/` (`POST`), `apps/web/src/features/briefing/` | medium |
 | 0008 | Dashboard-Raster: Widget-Registry mit Lazy Loading, Drag & drop mit dnd-kit für Maus, Touch und Tastatur, Widgets hinzufügen und entfernen, Layout je Breakpoint gespeichert, Container Queries je Widget | 4 | 0004, 0005 | `packages/mock-api/src/layout/`, `apps/web/src/features/dashboard/` | medium |
 | 0009 | Widgets „Nächste Aufträge“ und „Diese Woche“ | 5 | 0006, 0008 | `apps/web/src/features/widgets/orders/` | medium |
 | 0010 | Widget „Notizen“: Optimistic Updates mit Rollback bei Fehlern aus dem Netzwerk-Simulator, Rückgängig statt Bestätigungsdialog | 5 | 0008 | `packages/mock-api/src/notes/`, `apps/web/src/features/widgets/notes/` | medium |
 | 0016 | Widget „Netzwerk-Simulator“: Karte im Dashboard mit Latenz, Fehlerquote, Offline und „Demo zurücksetzen“; Einstellungen bleiben beim Wechsel der Ansicht und nach Neuladen erhalten; im Anfangslayout jeder Geräteklasse enthalten | 5 | 0005, 0008 | `apps/web/src/features/widgets/network/` | medium |
-| 0011 | Foto-Upload am Auftrag: Drag & drop, Kamera auf Touch-Geräten, Verkleinern im Browser, Fortschritt, Vorschau, Prüfung von Typ und Größe in der Mock-API mit dem gemeinsamen Schema, Speicherung in IndexedDB mit Obergrenze je Auftrag | 5 | 0006 | `packages/mock-api/src/uploads/`, `apps/web/src/features/uploads/`, `apps/web/src/features/orders/` (Detailansicht) | medium |
-| 0012 | Eingabearten: Tastenkürzel und Befehlspalette am Desktop, Wisch-Aktionen in der Liste auf Touch, Menüs per Tap statt Hover | 6 | 0006, 0009 | `apps/web/src/shell/`, `apps/web/src/features/orders/` | medium |
-| 0013 | Performance: Code-Splitting prüfen, Bundle-Budget als Gate, Messung der Core Web Vitals in der CI | 6 | 0009, 0010, 0011 | `apps/web/vite.config.ts`, `apps/web/scripts/`, `.github/workflows/` | high |
-| 0014 | Barrierefreiheit und Geräte-Matrix: axe in Playwright auf jeder Ansicht und jedem Geräteprojekt, reduzierte Bewegung, Test mit langen deutschen Wörtern, Befunde beheben | 7 | 0012, 0013 | `apps/web/e2e/`, Korrekturen in `apps/web/src/` | medium |
-| 0015 | README und Demo: Live-Link, ein GIF je Geräteklasse, Abschnitt „Design-Entscheidungen“, Abschnitt „Netzwerk-Simulator“, „Nächste Schritte“ mit echtem Backend und PWA | 7 | 0013 | `README.md`, `docs/assets/` | low |
+| 0011 | Foto-Upload am Auftrag: Drag & drop, Kamera auf Touch-Geräten, Verkleinern im Browser, Fortschritt, Vorschau, Prüfung von Typ und Größe in der Mock-API mit dem gemeinsamen Schema, Speicherung in IndexedDB mit Obergrenze je Auftrag | 6 | 0006 | `packages/mock-api/src/uploads/`, `apps/web/src/features/uploads/`, `apps/web/src/features/orders/` (Detailansicht) | medium |
+| 0012 | Eingabearten: Tastenkürzel und Befehlspalette am Desktop, Wisch-Aktionen in der Liste auf Touch, Menüs per Tap statt Hover | 7 | 0006, 0009 | `apps/web/src/shell/`, `apps/web/src/features/orders/` | medium |
+| 0013 | Performance: Code-Splitting prüfen, Bundle-Budget als Gate, Messung der Core Web Vitals in der CI | 7 | 0009, 0010, 0011 | `apps/web/vite.config.ts`, `apps/web/scripts/`, `.github/workflows/` | high |
+| 0014 | Barrierefreiheit und Geräte-Matrix: axe in Playwright auf jeder Ansicht und jedem Geräteprojekt, reduzierte Bewegung, Test mit langen deutschen Wörtern, Befunde beheben | 8 | 0012, 0013 | `apps/web/e2e/`, Korrekturen in `apps/web/src/` | medium |
+| 0015 | README und Demo: Live-Link, ein GIF je Geräteklasse, Abschnitt „Design-Entscheidungen“, Abschnitt „Netzwerk-Simulator“, „Nächste Schritte“ mit echtem Backend und PWA | 8 | 0013 | `README.md`, `docs/assets/` | low |
 
 ## Entschiedene Fragen
 
