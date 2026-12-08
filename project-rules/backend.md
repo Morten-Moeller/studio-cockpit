@@ -75,8 +75,9 @@ IndexedDB. `packages/schema` has the Zod schemas of the contract (ADR 0002).
   `example.com` and `example.org`, no phone numbers, no dashboard layouts. On the first start
   (`ensureExampleData`) the mock API writes them with the mark `exampleData` in one `readwrite`
   transaction; with the mark it writes nothing.
-- `reset()` (`resetDemo`) clears all eight stores and writes the example data and the mark again
-  in one `readwrite` transaction; on an error it aborts the transaction and the database stays
+- `reset()` (`resetDemo`) clears all eight stores (in `meta` only `e2eSetup` stays, so an E2E
+  setup is applied once per `id`) and writes the example data and the mark again in one
+  `readwrite` transaction; on an error it aborts the transaction and the database stays
   unchanged. After it, the network simulator has the defaults. Features change their data only
   through their handlers (A1.4); the initial state is the exception (ADR 0004).
 - Ids are UUIDv7 from `uuid` (A4.2). Every record has `createdAt` and `updatedAt` as RFC 3339

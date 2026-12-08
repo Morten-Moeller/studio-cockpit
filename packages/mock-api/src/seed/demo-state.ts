@@ -11,6 +11,8 @@ import { createExampleData } from './example-data.ts';
 
 export const EXAMPLE_DATA_KEY = 'exampleData';
 
+export const APPLIED_E2E_SETUP_KEY = 'e2eSetup';
+
 export const TestState = z.enum(['fresh', 'example-data', 'empty']);
 
 export type TestState = z.infer<typeof TestState>;
@@ -77,7 +79,12 @@ async function runWrite(
 
 async function replaceAll(database: CockpitDatabase, state: TestState, now: Date): Promise<void> {
   await runWrite(database, ALL_STORES, async (transaction, requests) => {
+    const meta = transaction.objectStore('meta');
+    const appliedSetup = await meta.get(APPLIED_E2E_SETUP_KEY);
     requests.push(...ALL_STORES.map((name) => transaction.objectStore(name).clear()));
+    if (appliedSetup !== undefined) {
+      requests.push(meta.put(appliedSetup, APPLIED_E2E_SETUP_KEY));
+    }
     if (state === 'example-data') {
       requests.push(...writeExampleData(transaction, now));
     }

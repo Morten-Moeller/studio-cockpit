@@ -3,9 +3,13 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { withDatabase } from '../db/database.ts';
 import { buildNote } from '../seed/builders.ts';
-import { EXAMPLE_DATA_KEY, ensureExampleData } from '../seed/demo-state.ts';
+import { createDemo, EXAMPLE_DATA_KEY, ensureExampleData } from '../seed/demo-state.ts';
 import { applyE2eSetup, E2E_SETUP_KEY, readE2eSetup, type SetupStorage } from './e2e-setup.ts';
-import { DEFAULT_NETWORK_SETTINGS, readStoredNetworkSettings } from './network-simulator.ts';
+import {
+  createNetworkSimulator,
+  DEFAULT_NETWORK_SETTINGS,
+  readStoredNetworkSettings,
+} from './network-simulator.ts';
 
 const NOW = new Date('2026-12-08T10:00:00.000Z');
 
@@ -53,6 +57,18 @@ describe('e2e setup', () => {
 
     expect(await applyE2eSetup({ storage, now: NOW })).toBe(false);
     expect((await readCounts()).notes).toBe(1);
+  });
+
+  it('does not apply the same id again after a reset', async () => {
+    const storage = storageWithSetup({ id: 'run-1', state: 'empty', network: { offline: true } });
+    await applyE2eSetup({ storage, now: NOW });
+    const simulator = createNetworkSimulator({ random: () => 0, wait: () => Promise.resolve() });
+
+    await createDemo({ simulator, now: () => NOW }).reset();
+
+    expect(await applyE2eSetup({ storage, now: NOW })).toBe(false);
+    expect((await readCounts()).customers).toBe(60);
+    expect(await withDatabase(readStoredNetworkSettings)).toEqual(DEFAULT_NETWORK_SETTINGS);
   });
 
   it('applies a new id again', async () => {

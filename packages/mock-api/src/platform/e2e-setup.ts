@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { withDatabase } from '../db/database.ts';
-import { applyTestState, TestState } from '../seed/demo-state.ts';
+import { APPLIED_E2E_SETUP_KEY, applyTestState, TestState } from '../seed/demo-state.ts';
 import {
   DEFAULT_NETWORK_SETTINGS,
   NetworkSettings,
@@ -12,8 +12,6 @@ export const E2E_SETUP_KEY = 'studio-cockpit.e2e-setup';
 export type E2eSetupKey = typeof E2E_SETUP_KEY;
 
 export const E2E_SETUP_ID_MAX = 100;
-
-const APPLIED_SETUP_KEY = 'e2eSetup';
 
 export const E2eSetup = z.strictObject({
   id: z.string().min(1).max(E2E_SETUP_ID_MAX),
@@ -61,7 +59,7 @@ export async function applyE2eSetup({
   if (setup === undefined) {
     return false;
   }
-  const applied = await withDatabase((database) => database.get('meta', APPLIED_SETUP_KEY));
+  const applied = await withDatabase((database) => database.get('meta', APPLIED_E2E_SETUP_KEY));
   if (applied?.value === setup.id) {
     return false;
   }
@@ -82,7 +80,7 @@ export async function applyE2eSetup({
     await database.put(
       'meta',
       { createdAt: timestamp, updatedAt: timestamp, value: setup.id },
-      APPLIED_SETUP_KEY,
+      APPLIED_E2E_SETUP_KEY,
     );
   });
   return true;
