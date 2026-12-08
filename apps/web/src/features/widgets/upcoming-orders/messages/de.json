@@ -1,0 +1,20 @@
+{
+  "list": {
+    "label": "Nächste Aufträge"
+  },
+  "when": "{{date}}, {{time}}",
+  "status": {
+    "requested": "Angefragt",
+    "confirmed": "Bestätigt"
+  },
+  "all": "Alle Aufträge",
+  "loading": "Nächste Aufträge werden geladen …",
+  "empty": {
+    "title": "Keine anstehenden Aufträge",
+    "text": "Neue Anfragen und bestätigte Shootings erscheinen hier."
+  },
+  "error": {
+    "title": "Nächste Aufträge nicht geladen",
+    "text": "Die nächsten Aufträge konnten nicht geladen werden."
+  }
+}

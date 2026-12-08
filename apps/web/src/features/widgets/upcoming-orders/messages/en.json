@@ -1,0 +1,20 @@
+{
+  "list": {
+    "label": "Upcoming orders"
+  },
+  "when": "{{date}}, {{time}}",
+  "status": {
+    "requested": "Requested",
+    "confirmed": "Confirmed"
+  },
+  "all": "All orders",
+  "loading": "Loading upcoming orders …",
+  "empty": {
+    "title": "No upcoming orders",
+    "text": "New requests and confirmed shoots appear here."
+  },
+  "error": {
+    "title": "Upcoming orders not loaded",
+    "text": "The upcoming orders could not be loaded."
+  }
+}

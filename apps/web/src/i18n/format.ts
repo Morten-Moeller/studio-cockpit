@@ -22,6 +22,10 @@ export function formatDateTime(value: DateInput, language: string): string {
   );
 }
 
+export function formatTime(value: DateInput, language: string): string {
+  return new Intl.DateTimeFormat(language, { timeStyle: 'short' }).format(toDate(value));
+}
+
 export function formatNumber(value: number, language: string): string {
   return new Intl.NumberFormat(language).format(value);
 }
@@ -35,6 +39,7 @@ export function formatCurrency(money: Money, language: string): string {
 export interface Format {
   formatDate(value: DateInput): string;
   formatDateTime(value: DateInput): string;
+  formatTime(value: DateInput): string;
   formatNumber(value: number): string;
   formatCurrency(money: Money): string;
 }
@@ -46,6 +51,7 @@ export function useFormat(): Format {
     () => ({
       formatDate: (value) => formatDate(value, language),
       formatDateTime: (value) => formatDateTime(value, language),
+      formatTime: (value) => formatTime(value, language),
       formatNumber: (value) => formatNumber(value, language),
       formatCurrency: (money) => formatCurrency(money, language),
     }),
