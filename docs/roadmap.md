@@ -1,6 +1,6 @@
 # Roadmap: studio-cockpit
 
-Stand: 2026-12-07
+Stand: 2026-12-08
 
 Entwurf als Eingabe für `/roadmap`. Die Grundentscheidungen sind Vorschläge; `/roadmap` legt
 sie als ADRs an, schlägt die Versionen per `harness/scripts/stack-check.sh` nach und klärt die
@@ -109,7 +109,7 @@ eine spätere Spec eine neue Version des IndexedDB-Schemas, läuft sie allein in
 | 0001 | Grundgerüst: Monorepo, Build, Gates, Playwright mit vier Geräteprojekten, ein Weg vom Bildschirm über MSW nach IndexedDB im Dev- und im Production-Build, Vorschau-Deploy auf Vercel | 1 | – | ganzes Repository | high |
 | 0002 | Vertrag und Datenmodell: Zod-Schemas für Auftrag, Kunde, Briefing-Entwurf, Dashboard-Layout, Notiz, Foto; IndexedDB-Schema mit Version; erzeugte OpenAPI | 2 | 0001 | `packages/schema/`, `packages/mock-api/src/db/`, `contracts/api/` | high |
 | 0003 | Design-Tokens und App-Shell: Farben, Abstände, Typografie, Dunkelmodus, Sprachumschalter, Formate über `Intl`; Navigation als Leiste unten (Phone), Rail (Tablet), Seitenleiste (Desktop, Wide); `pointer: coarse` | 2 | 0001 | `apps/web/src/shell/`, `apps/web/src/styles/`, `apps/web/src/i18n/` | medium |
-| 0004 | Gemeinsame Bausteine auf Basis des UI SDK: Button, Field, Dialog und Drawer mit Fokusführung, Toast mit Rückgängig, Skeleton, Leer- und Fehlerzustand | 3 | 0003 | `apps/web/src/ui/` | medium |
+| 0004 | Gemeinsame Bausteine auf Basis des UI SDK: Button, Field, Dialog und Drawer mit Fokusführung, Toast mit Rückgängig, Skeleton, Leer- und Fehlerzustand | 3 | 0003 | `apps/web/src/ui/`, `docs/architecture/overview.md` (Module `shell`, `styles`, `ui`) | medium |
 | 0005 | Demo-Backend: Beispieldaten je Browser, Zurücksetzen auf den Anfangszustand, Netzwerk-Simulator (Latenz, Fehlerquote, Offline) als Logik in der Mock-API ohne Bedienfeld, Einstellung für End-to-End-Tests, einheitliches Fehlerformat | 3 | 0002 | `packages/mock-api/src/platform/`, `packages/mock-api/src/seed/` | medium |
 | 0006 | Auftragsliste: Sortieren, Filtern, Suche mit Debounce, Paginierung über die API, Zustand in der URL, Virtualisierung; Tabelle ab Tablet, Karten auf Phone, Master-Detail auf Wide | 4 | 0004, 0005 | `packages/mock-api/src/orders/`, `apps/web/src/features/orders/` | medium |
 | 0007 | Briefing-Formular: mehrere Schritte, bedingte Felder, Validierung mit dem gemeinsamen Schema, Entwurf automatisch über die API gespeichert, nach Neuladen fortsetzbar und in einem zweiten Tab aktuell, Fehlerübersicht, Warnung bei ungespeicherten Änderungen | 4 | 0004, 0005 | `packages/mock-api/src/briefing/`, `apps/web/src/features/briefing/` | medium |

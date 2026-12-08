@@ -5,7 +5,7 @@
 
 include harness/gates.mk
 
-.PHONY: test typecheck lint e2e dev format
+.PHONY: test typecheck lint e2e dev format contracts
 
 test: ## Unit and integration tests (Vitest in every package)
 	@pnpm --silent test
@@ -24,3 +24,6 @@ dev: ## Start the application with the Vite dev server
 
 format: ## Format every file with Prettier
 	@pnpm --silent format
+
+contracts: ## Generate contracts/api/openapi.yaml from the Zod schemas in packages/schema (ADR 0002)
+	@node scripts/generate-openapi.ts

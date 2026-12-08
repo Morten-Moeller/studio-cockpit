@@ -18,7 +18,7 @@ source_paths:
 # Make target that regenerates the committed generated files (contracts, API types). The gate
 # `make drift` runs it and fails when a committed copy differs (harness/quality-gates.md).
 # Empty = no generated files.
-contracts_generate_target: ""
+contracts_generate_target: contracts
 
 # End-to-end tests in CI: true runs `make e2e` as the required check `gates (e2e)`; the tests must
 # start the application themselves. false: `make e2e` runs locally (project-rules/testing.md) and

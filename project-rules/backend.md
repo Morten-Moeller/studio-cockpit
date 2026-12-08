@@ -1,5 +1,5 @@
 ---
-sources: [packages/mock-api/package.json, packages/mock-api/src/index.ts, packages/mock-api/src/browser.ts, packages/mock-api/src/node.ts, packages/mock-api/src/db/database.ts, packages/mock-api/src/platform/**, packages/schema/package.json, packages/schema/src/problem.ts]
+sources: [packages/mock-api/package.json, packages/mock-api/src/index.ts, packages/mock-api/src/browser.ts, packages/mock-api/src/node.ts, packages/mock-api/src/db/database.ts, packages/mock-api/src/platform/**, packages/schema/package.json, packages/schema/src/problem.ts, packages/schema/src/list.ts, packages/schema/src/openapi.ts, scripts/generate-openapi.ts]
 ---
 
 # Backend rules
@@ -26,8 +26,11 @@ IndexedDB. `packages/schema` has the Zod schemas of the contract (ADR 0002).
 - `src/db/` has the database schema. `src/platform/` has technical code without business terms
   (problem details; later the network simulator, Spec 0005).
 - Dependency direction: `apps/web` → `mock-api` → `schema`. `schema` depends on `zod` only
-  (geprüft: eslint `no-restricted-imports`). A feature uses `db` and `platform`; `platform` uses
-  no feature.
+  (geprüft: eslint `no-restricted-imports`). Exception: `packages/schema/src/openapi.ts` uses
+  `zod-openapi` as a tool of the generator; `src/index.ts` does not export it, so the build of
+  `apps/web` contains neither `zod-openapi` nor `yaml` (geprüft:
+  `scripts/generate-openapi.test.ts`). A feature uses `db` and `platform`; `platform` uses no
+  feature.
 - No side effect at import (A6.3): `createWorker()` and `createServer()` are functions; the
   caller starts them.
 
@@ -36,6 +39,13 @@ IndexedDB. `packages/schema` has the Zod schemas of the contract (ADR 0002).
 - The IndexedDB schema has the version number `SCHEMA_VERSION` in `src/db/database.ts`. A change
   to object stores or indexes is a new version with its own step in `upgrade` (A4.1). It is high
   risk and runs alone in its wave (`docs/roadmap.md`).
+- Schema version 2 (Spec 0002) has these object stores: `meta` (key outside the value),
+  `customers` (key `id`, index `name`), `orders` (key `id`, indexes `status`, `shootAt`,
+  `customerId`), `briefingDrafts` (key `id`, index `updatedAt`), `dashboardLayouts` (key
+  `breakpoint`), `notes` (key `id`, index `createdAt`), `photos` (key `id`, index `orderId`),
+  `photoContents` (key `photoId`, the bytes as `ArrayBuffer`). A stored value has the form of its
+  Zod schema in `packages/schema`; the types of the stores come from there (`z.infer`).
+- Settings and state without an own store (network simulator, example data) are keys in `meta`.
 - Ids are UUIDv7 from `uuid` (A4.2). Every record has `createdAt` and `updatedAt` as RFC 3339
   strings in UTC (A4.3).
 - A handler opens the database with `withDatabase` and uses at most one IndexedDB transaction
@@ -58,8 +68,17 @@ IndexedDB. `packages/schema` has the Zod schemas of the contract (ADR 0002).
 ## APIs
 
 - The Zod schemas in `packages/schema` are the contract (ADR 0002). An endpoint has its request
-  and response schema there before the handler exists. Spec 0002 adds the generated OpenAPI file
-  in `contracts/api/`.
+  and response schema there before the handler exists.
+- `packages/schema/src/openapi.ts` is the catalogue of the endpoints. `make contracts` generates
+  `contracts/api/openapi.yaml` (OpenAPI 3.1.0) from it; the gate `make drift` fails when the
+  committed file does not match (`contracts_generate_target` in `harness/config.yml`). A new or
+  changed endpoint changes the catalogue and the generated file in one commit; never edit the
+  file by hand.
+- Every list uses `ListQuery` (`page`, `pageSize`, `direction`, `sort`) and answers with `Page`
+  (`items`, `page`, `pageSize`, `totalItems`, `totalPages`) from `packages/schema/src/list.ts`
+  (A2.6). Exception: `GET /api/orders/{orderId}/photos` answers `Photo[]` without paging,
+  because an order has at most `PHOTOS_PER_ORDER_MAX` (20) photos (Spec 0002).
+- Validation errors answer 400 `VALIDATION_FAILED` with `invalidParams` (`name`, `code`).
 - Paths start with `/api/`. Field names in camelCase, enum values in UPPER_SNAKE_CASE, times in
   RFC 3339 with an offset (A2.2).
 - A handler checks the request against its schema before the first database operation (A3.1).
