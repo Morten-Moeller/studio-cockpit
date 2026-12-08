@@ -1,0 +1,40 @@
+{
+  "newNote": {
+    "label": "Neue Notiz",
+    "add": "Hinzufügen"
+  },
+  "counter": "{{length}} / {{max}}",
+  "loading": "Notizen werden geladen",
+  "empty": {
+    "title": "Noch keine Notizen",
+    "text": "Neue Notizen erscheinen hier, die neueste zuerst."
+  },
+  "error": {
+    "title": "Die Notizen wurden nicht geladen.",
+    "text": "Prüfe die Verbindung und versuche es noch einmal."
+  },
+  "list": "Notizen",
+  "more": "{{shown}} von {{total}} Notizen",
+  "edit": {
+    "text": "Bearbeiten",
+    "label": "Notiz bearbeiten: {{excerpt}}"
+  },
+  "editText": {
+    "label": "Text der Notiz: {{excerpt}}"
+  },
+  "save": {
+    "text": "Speichern",
+    "label": "Notiz speichern: {{excerpt}}"
+  },
+  "cancel": {
+    "text": "Abbrechen",
+    "label": "Bearbeitung abbrechen: {{excerpt}}"
+  },
+  "remove": {
+    "text": "Entfernen",
+    "label": "Notiz entfernen: {{excerpt}}"
+  },
+  "removed": "Notiz entfernt.",
+  "saveFailed": "Die Notiz wurde nicht gespeichert.",
+  "removeFailed": "Die Notiz wurde nicht entfernt."
+}

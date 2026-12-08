@@ -1,0 +1,40 @@
+{
+  "newNote": {
+    "label": "New note",
+    "add": "Add"
+  },
+  "counter": "{{length}} / {{max}}",
+  "loading": "Loading notes",
+  "empty": {
+    "title": "No notes yet",
+    "text": "New notes appear here, the newest first."
+  },
+  "error": {
+    "title": "The notes were not loaded.",
+    "text": "Check the connection and try again."
+  },
+  "list": "Notes",
+  "more": "{{shown}} of {{total}} notes",
+  "edit": {
+    "text": "Edit",
+    "label": "Edit note: {{excerpt}}"
+  },
+  "editText": {
+    "label": "Text of the note: {{excerpt}}"
+  },
+  "save": {
+    "text": "Save",
+    "label": "Save note: {{excerpt}}"
+  },
+  "cancel": {
+    "text": "Cancel",
+    "label": "Cancel editing: {{excerpt}}"
+  },
+  "remove": {
+    "text": "Remove",
+    "label": "Remove note: {{excerpt}}"
+  },
+  "removed": "Note removed.",
+  "saveFailed": "The note was not saved.",
+  "removeFailed": "The note was not removed."
+}

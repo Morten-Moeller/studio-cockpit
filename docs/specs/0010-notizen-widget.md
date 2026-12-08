@@ -1,7 +1,7 @@
 ---
 id: "0010"
 title: Widget „Notizen“
-status: approved
+status: Review
 risk: medium
 adrs: []
 owner: Morten Möller

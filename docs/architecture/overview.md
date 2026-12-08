@@ -53,7 +53,7 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 | `apps/web/src/shell/` | App-Shell als Layout-Route: Navigation, Sprachauswahl, Auswahl des Farbschemas, Region der Meldungen | `ui`, `i18n` |
 | `apps/web/src/styles/` | CSS-Variablen in hellem und dunklem Farbschema (`light-dark()`), globale Regeln, Schicht `@layer ui-sdk`; einmal in `main.tsx` importiert | – |
 | `apps/web/src/ui/` | Gemeinsame Bausteine (Button, Field, Dialog, Drawer, Meldung mit `showToast`, Skeleton, Leer- und Fehlerzustand) auf Basis des UI SDK (ADR 0007), `messages/` mit Namespace `ui` | `@ui-sdk/react`, `@ui-sdk/core` (nur hier), `i18n` |
-| `apps/web/src/api/` | HTTP-Client mit Prüfung gegen das Schema; `demoContext.tsx` mit `DemoProvider` und `useDemo()` für das Objekt `Demo` (ADR 0012) | `packages/schema`, aus `packages/mock-api` nur den Typ `Demo` |
+| `apps/web/src/api/` | HTTP-Client mit Prüfung gegen das Schema; `id.ts` mit `createId(now, random)` für die Ids, die der Client erzeugt (UUIDv7, Spec 0010); `demoContext.tsx` mit `DemoProvider` und `useDemo()` für das Objekt `Demo` (ADR 0012) | `packages/schema`, aus `packages/mock-api` nur den Typ `Demo` |
 | `apps/web/src/i18n/` | i18n-Instanz, Texte je Feature und je Modul (`app`, `shell`, `ui`) über `import.meta.glob` | – |
 | `packages/mock-api/src/<feature>/` | `handlers.ts`, Datenzugriff und Tests eines Features | `db`, `platform`, `packages/schema` |
 | `packages/mock-api/src/db/` | Schema der IndexedDB mit Versionsnummer (`SCHEMA_VERSION` 2), Upgrade-Schritte je Version | `packages/schema` (Typen) |
