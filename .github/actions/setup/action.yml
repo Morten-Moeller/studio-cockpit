@@ -1,19 +1,28 @@
 name: Setup
 description: >-
-  Project-owned toolchain setup for the quality gates. Fill the TODO steps with the project's
-  runtime and dependency install. The last steps install the stack-neutral tools for make sast
-  and make deps; keep them or replace them with the project's own.
+  Project-owned toolchain setup for the quality gates: pnpm, Node.js from .nvmrc, the dependencies
+  of the workspace and Chromium for Playwright. The last steps install the stack-neutral tools for
+  make sast and make deps.
 
 runs:
   using: composite
   steps:
-    # TODO: runtime and dependencies of the project, for example:
-    # - uses: actions/setup-node@v4
-    #   with:
-    #     node-version-file: .nvmrc
-    #     cache: pnpm
-    # - run: pnpm install --frozen-lockfile
-    #   shell: bash
+    - name: Install pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - name: Install Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Install Playwright Chromium
+      shell: bash
+      run: pnpm --filter @studio-cockpit/web exec playwright install --with-deps --only-shell chromium
 
     - name: Install semgrep
       shell: bash
@@ -30,7 +39,7 @@ runs:
     - name: Install osv-scanner
       shell: bash
       env:
-        OSV_VERSION: v2.0.2
+        OSV_VERSION: v2.7.1
       run: |
         curl -sSL "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_amd64" -o /usr/local/bin/osv-scanner
         chmod +x /usr/local/bin/osv-scanner

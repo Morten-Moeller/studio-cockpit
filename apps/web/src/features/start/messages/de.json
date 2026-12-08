@@ -1,0 +1,13 @@
+{
+  "title": "Studio Cockpit",
+  "loading": "Demo-Status wird geladen …",
+  "error": {
+    "text": "Der Demo-Status konnte nicht geladen werden.",
+    "retry": "Erneut versuchen"
+  },
+  "status": {
+    "heading": "Demo-Status",
+    "schemaVersion": "Schema-Version",
+    "createdAt": "Angelegt am"
+  }
+}

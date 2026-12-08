@@ -41,9 +41,9 @@ Geräteklassen prüfen.
 
 ## Qualitätsziele
 
-- Geräte: vier Playwright-Projekte, Phone (390 px, Touch), Tablet (820 und 1180 px, Touch),
-  Desktop (1440 px, Maus), Wide (2560 px, Maus). Jedes Kriterium, das einen Bildschirm nennt,
-  läuft auf allen vier.
+- Geräte: fünf Playwright-Projekte für vier Geräteklassen: Phone (390 px, Touch), Tablet (820
+  und 1180 px, Touch), Desktop (1440 px, Maus), Wide (2560 px, Maus). Jedes Kriterium, das
+  einen Bildschirm nennt, läuft auf allen fünf Projekten.
 - Eingabe: Touch-Ziele mindestens 44 × 44 px bei `pointer: coarse`; keine Funktion nur über
   Hover; jede Funktion auch per Tastatur, einschließlich Drag & drop im Dashboard.
 - Barrierefreiheit: WCAG 2.2 AA; axe meldet auf keiner Ansicht einen Befund;
@@ -66,11 +66,11 @@ Geräteklassen prüfen.
 Von der Person einzurichten, bevor `/roadmap` die erste Welle startet:
 
 - [x] GitHub-Repository `Morten-Moeller/studio-cockpit`, öffentlich, als Remote `origin`.
-- [ ] `make setup` und `harness/scripts/setup-repo.sh` nach dem ersten Push ausgeführt.
+- [x] `make setup` und `harness/scripts/setup-repo.sh` nach dem ersten Push ausgeführt.
 - [x] Vercel-Projekt (Hobby) über die Vercel-GitHub-Integration mit dem Repository verbunden:
   Production-Deploy von `main`, Vorschau-Deploy je Pull Request. Keine Vercel-Secrets in der CI.
   Build-Einstellungen für das Monorepo legt 0001 in `vercel.json` fest.
-- [ ] GitHub-Secret `CLAUDE_CODE_OAUTH_TOKEN`, damit das KI-Review in der CI läuft.
+- [x] GitHub-Secret `CLAUDE_CODE_OAUTH_TOKEN`, damit das KI-Review in der CI läuft.
 - [x] `harness/config.yml`: `human_gate_for: ""`, `wave_continue: true`, `e2e_in_ci: true`,
   `source_paths` mit `apps` und `packages`.
 
@@ -78,14 +78,14 @@ Von der Person einzurichten, bevor `/roadmap` die erste Welle startet:
 
 | Thema | Entscheidung (Vorschlag) | ADR |
 |---|---|---|
-| Stack | pnpm-Monorepo: `apps/web` mit React, Vite, TypeScript, React Router; `packages/schema` mit Zod; `packages/mock-api` mit MSW und IndexedDB | anzulegen: `docs/adr/0001-stack-react-monorepo.md` |
-| Vertrag | Zod-Schemas in `packages/schema` sind die einzige Quelle; Frontend und Mock-API validieren damit; OpenAPI wird daraus nach `contracts/api/` erzeugt (`contracts_generate_target`) und ist die Vorlage für ein späteres echtes Backend | anzulegen: `docs/adr/0002-zod-als-vertrag.md` |
-| Daten | kein Server-Backend: MSW beantwortet die API im Browser, auch im Production-Build; Daten in IndexedDB mit versioniertem Schema; Netzwerk-Simulator in der Mock-API | anzulegen: `docs/adr/0003-daten-im-browser-mit-msw-und-indexeddb.md` |
-| Identität | kein Login, keine Sitzung auf einem Server; Beispieldaten je Browser beim ersten Aufruf, „Demo zurücksetzen“ statt Löschfrist | anzulegen: `docs/adr/0004-demo-ohne-konto.md` |
-| Hosting | Vercel Hobby, nur statisches Hosting von `apps/web`; Deploy über die Vercel-GitHub-Integration, Vorschau je Pull Request | anzulegen: `docs/adr/0005-statisches-hosting-auf-vercel.md` |
-| Frontend-Zustand | Serverdaten mit TanStack Query (Optimistic Updates, Undo), Filter und Tabs in der URL, sonst lokaler Zustand; kein globaler Store | anzulegen: `docs/adr/0006-zustand-im-frontend.md` |
-| UI-Bausteine | UI SDK (`@ui-sdk/react`, `@ui-sdk/core`) ohne Standard-Aussehen, eigenes Styling mit CSS-Variablen; Version exakt gepinnt, da Beta; fehlende Teile (Tabelle, Card, Badge, ggf. Drawer) als eigenes HTML und CSS. Erfahrung aus ADR 0016 des Planning Poker | anzulegen: `docs/adr/0007-ui-bausteine-mit-ui-sdk.md` |
-| Drag & drop | dnd-kit mit eigenem Raster auf CSS Grid; Sensoren für Maus, Touch und Tastatur | anzulegen: `docs/adr/0008-drag-and-drop-mit-dnd-kit.md` |
+| Stack | pnpm-Monorepo: `apps/web` mit React, Vite, TypeScript, React Router; `packages/schema` mit Zod; `packages/mock-api` mit MSW und IndexedDB | `docs/adr/0001-stack-react-monorepo.md` |
+| Vertrag | Zod-Schemas in `packages/schema` sind die einzige Quelle; Frontend und Mock-API validieren damit; OpenAPI wird daraus nach `contracts/api/` erzeugt (`contracts_generate_target`) und ist die Vorlage für ein späteres echtes Backend | `docs/adr/0002-zod-als-vertrag.md` |
+| Daten | kein Server-Backend: MSW beantwortet die API im Browser, auch im Production-Build; Daten in IndexedDB mit versioniertem Schema; Netzwerk-Simulator in der Mock-API | `docs/adr/0003-daten-im-browser-mit-msw-und-indexeddb.md` |
+| Identität | kein Login, keine Sitzung auf einem Server; Beispieldaten je Browser beim ersten Aufruf, „Demo zurücksetzen“ statt Löschfrist | `docs/adr/0004-demo-ohne-konto.md` |
+| Hosting | Vercel Hobby, nur statisches Hosting von `apps/web`; Deploy über die Vercel-GitHub-Integration, Vorschau je Pull Request | `docs/adr/0005-statisches-hosting-auf-vercel.md` |
+| Frontend-Zustand | Serverdaten mit TanStack Query (Optimistic Updates, Undo), Filter und Tabs in der URL, sonst lokaler Zustand; kein globaler Store | `docs/adr/0006-zustand-im-frontend.md` |
+| UI-Bausteine | UI SDK (`@ui-sdk/react`, `@ui-sdk/core`) ohne Standard-Aussehen, eigenes Styling mit CSS-Variablen; Version exakt gepinnt, da Beta; fehlende Teile (Tabelle, Card, Badge, ggf. Drawer) als eigenes HTML und CSS. Erfahrung aus ADR 0016 des Planning Poker | `docs/adr/0007-ui-bausteine-mit-ui-sdk.md` |
+| Drag & drop | dnd-kit mit eigenem Raster auf CSS Grid; Sensoren für Maus, Touch und Tastatur | `docs/adr/0008-drag-and-drop-mit-dnd-kit.md` |
 
 ## Specs
 

@@ -14,3 +14,6 @@
 *.woff2 binary
 *.ttf binary
 *.otf binary
+
+apps/web/public/mockServiceWorker.js linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
