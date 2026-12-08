@@ -33,6 +33,7 @@ async function start(): Promise<void> {
     throw new Error('The element with the id "root" is missing in index.html.');
   }
 
+  const router = createAppRouter();
   const demo = await startMockApi();
 
   createRoot(container).render(
@@ -43,7 +44,7 @@ async function start(): Promise<void> {
         ) : (
           <QueryClientProvider client={new QueryClient()}>
             <DemoProvider demo={demo}>
-              <RouterProvider router={createAppRouter()} />
+              <RouterProvider router={router} />
             </DemoProvider>
           </QueryClientProvider>
         )}

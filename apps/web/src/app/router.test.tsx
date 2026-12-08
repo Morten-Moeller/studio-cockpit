@@ -15,7 +15,20 @@ interface RouteModule {
 }
 
 const modules = import.meta.glob<RouteModule>('/src/features/*/route.tsx', { eager: true });
+const routeSources = import.meta.glob<string>('/src/features/*/route.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 const features = Object.keys(modules).map((path) => path.split('/')[3]);
+
+function leafRoutes(route: RouteObject): RouteObject[] {
+  return route.children === undefined ? [route] : route.children.flatMap(leafRoutes);
+}
+
+function allRoutes(route: RouteObject): RouteObject[] {
+  return [route, ...(route.children ?? []).flatMap(allRoutes)];
+}
 
 async function renderPath(path: string) {
   const i18n = await createI18n('de');
@@ -51,12 +64,39 @@ describe('router', () => {
     for (const entry of declared) {
       expect(navigationEntries).toContain(entry);
     }
+    expect(
+      [...navigationEntries]
+        .sort((first, second) => first.order - second.order)
+        .map((entry) => [entry.namespace, entry.order]),
+    ).toEqual([
+      ['start', 0],
+      ['dashboard', 1],
+      ['orders', 2],
+      ['briefing', 3],
+    ]);
+  });
+
+  it('loads every feature screen lazily', () => {
+    const featureRoutes = shellRoutes.filter((route) => route.path !== '*');
+
+    expect(featureRoutes).toHaveLength(Object.keys(modules).length);
+    for (const route of featureRoutes.flatMap(allRoutes)) {
+      expect(route.element, route.path).toBeUndefined();
+      expect(route.Component, route.path).toBeUndefined();
+    }
+    for (const route of featureRoutes.flatMap(leafRoutes)) {
+      expect(route.lazy, route.path).toBeDefined();
+    }
+    expect(Object.keys(routeSources)).toHaveLength(Object.keys(modules).length);
+    for (const [path, source] of Object.entries(routeSources)) {
+      expect(source, path).not.toMatch(/^import[^;]*Screen\.tsx';$/m);
+    }
   });
 
   it('shows the start screen for the root path inside the shell', async () => {
     await renderPath('/');
 
-    const main = screen.getByTestId('shell-main');
+    const main = await screen.findByTestId('shell-main');
     expect(main.contains(await screen.findByTestId('start-screen'))).toBe(true);
     expect(document.querySelectorAll('main')).toHaveLength(1);
   });
