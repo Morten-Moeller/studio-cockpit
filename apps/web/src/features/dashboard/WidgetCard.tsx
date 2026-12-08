@@ -1,10 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable';
-import { Suspense, useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WidgetPlacement } from '@studio-cockpit/schema';
 import { Button } from '../../ui/Button.tsx';
-import { Skeleton } from '../../ui/Skeleton.tsx';
-import { WidgetBoundary } from './WidgetBoundary.tsx';
+import { WidgetContent } from './WidgetBoundary.tsx';
 import styles from './WidgetCard.module.css';
 import type { WidgetDefinition } from './widgetRegistry.ts';
 import { useWidgetTitle, widgetTestId } from './widgetTitles.ts';
@@ -97,26 +96,11 @@ export function WidgetCard({ widget, definition, onRemove }: WidgetCardProps) {
             {t('placeholder')}
           </p>
         ) : (
-          <WidgetBoundaryContent title={title}>
+          <WidgetContent title={title}>
             <Content />
-          </WidgetBoundaryContent>
+          </WidgetContent>
         )}
       </div>
     </article>
-  );
-}
-
-function WidgetBoundaryContent({ title, children }: { title: string; children: ReactNode }) {
-  const { t } = useTranslation('dashboard');
-  return (
-    <WidgetBoundary title={t('widgetError.title', { title })} text={t('widgetError.text')}>
-      <Suspense
-        fallback={
-          <Skeleton label={t('widgetLoading', { title })} testId="dashboard-widget-loading" />
-        }
-      >
-        {children}
-      </Suspense>
-    </WidgetBoundary>
   );
 }

@@ -25,7 +25,10 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   `apps/web/src/app/router.tsx` collects these files with `import.meta.glob`. No central file
   names a feature (geprüft: `apps/web/src/app/router.test.tsx`).
 - `apps/web/src/app/` has the router and the screen "Seite nicht gefunden". `apps/web/src/api/`
-  has the HTTP client. `apps/web/src/i18n/` has the i18n setup and the format functions.
+  has the HTTP client and `demoContext.tsx` (ADR 0012): `DemoProvider` and `useDemo()` for the
+  object `Demo` of `startDemo()`. `main.tsx` puts `DemoProvider` around the router only when the
+  worker runs; `useDemo()` outside the provider throws. Only `main.tsx`, widgets and tests import
+  `demoContext.tsx`; no module keeps `Demo` in a variable at module level. `apps/web/src/i18n/` has the i18n setup and the format functions.
   `apps/web/src/shell/` has the app shell: the layout route around every feature route and the
   screen "Seite nicht gefunden", the navigation, the language select and the colour scheme
   select. `apps/web/src/styles/` has `tokens.css` and `global.css`, imported once in `main.tsx`.
@@ -57,6 +60,12 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   imports nothing from `dashboard`. The titles of the widgets are in the `messages/` of the
   dashboard, one key per `WidgetType` (geprüft:
   `apps/web/src/features/dashboard/widgetRegistry.test.ts`).
+- Fallback card of the dashboard (ADR 0012): when the first read of the layout fails,
+  `DashboardScreen` shows below `dashboard-error` the card `dashboard-fallback` with the widget of
+  the type `NETWORK_SIMULATOR` from the registry (`FallbackWidget.tsx`), so offline can be
+  switched off again. Without that definition there is no fallback card. This is the second
+  place after `widgetTitles.ts` that names a `WidgetType`; it names no widget directory. When a
+  later read fails and a layout is in the cache, the grid stays.
 - Import paths name the file extension (`./StartScreen.tsx`).
 
 ## State and data
@@ -78,6 +87,11 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   throws `ApiError` like `getJson`. A write with an optimistic update sets the new value in the
   query cache, restores the previous value on an error with a message, and invalidates the query
   key afterwards; writes of one resource run in order through `scope` of the mutation.
+- Settings of the network simulator: query key `['network-settings']`, read with
+  `demo.readNetworkSettings()`, written with `demo.updateNetworkSettings()` as a mutation with an
+  optimistic update (Spec 0016). After a saved change and after `demo.reset()` the widget
+  invalidates every query key (`invalidateQueries()` without a filter), so every view reads again
+  with the new settings. The mutation does not wait for these reads.
 - No hand-written type of an API response. Types come from `z.infer` of the schema (ADR 0002).
 - `main.tsx` starts the MSW worker before the first render, also in the production build
   (ADR 0003). When the worker does not start, the page shows
@@ -105,7 +119,8 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   `apps/web/src/features/dashboard/styles.test.ts`).
 - i18n: `i18next` with `react-i18next`. Texts are in
   `apps/web/src/features/<feature>/messages/de.json` and `en.json`; the namespace is the feature
-  directory (`useTranslation('start')`), `app` for `apps/web/src/app/`, `shell` for
+  directory (`useTranslation('start')`), `widgets/<widget>` for a widget
+  (`useTranslation('widgets/network-simulator')`), `app` for `apps/web/src/app/`, `shell` for
   `apps/web/src/shell/`, `ui` for `apps/web/src/ui/`. A new text gets both
   languages in the same change. A key is used only in the directory that has its `messages/`.
   - No text in JSX (geprüft: eslint `no-restricted-syntax`).
@@ -116,7 +131,8 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - Accessibility: keyboard reachable, labelled controls (geprüft: eslint `jsx-a11y` strict).
   Findings on colour values are reported, not fixed.
 - Elements that end-to-end tests drive have a `data-testid` with the feature name as prefix
-  (`start-retry`), `shell-` in `apps/web/src/shell/`, `ui-` in `apps/web/src/ui/`.
+  (`start-retry`), `shell-` in `apps/web/src/shell/`, `ui-` in `apps/web/src/ui/`, `widget-<widget>-`
+  in `apps/web/src/features/widgets/<widget>/` (`widget-network-simulator-offline`).
 - `apps/web/src/styles/global.css` starts with `@layer ui-sdk;`, so the own rules win over the CSS
   that the UI SDK adds. The colour behind a dialog and a drawer is `var(--color-backdrop)`.
 - A component test that renders a part of `apps/web/src/ui/` imports `apps/web/src/test/uiSdk.ts`

@@ -7,6 +7,7 @@ import { showToast } from '../../ui/toast.ts';
 import { AddWidgetDialog } from './AddWidgetDialog.tsx';
 import { DashboardGrid } from './DashboardGrid.tsx';
 import styles from './DashboardScreen.module.css';
+import { FallbackWidget } from './FallbackWidget.tsx';
 import { appendWidget, moveWidget, withoutWidget } from './grid.ts';
 import { useBreakpoint } from './useBreakpoint.ts';
 import { useDashboardLayout } from './useDashboardLayout.ts';
@@ -24,7 +25,9 @@ export function DashboardScreen({ definitions = widgetDefinitions }: DashboardSc
   const breakpoint = useBreakpoint();
   const { query, save } = useDashboardLayout(breakpoint);
 
-  const isLoading = query.isPending || (query.isError && query.isFetching);
+  const hasLayout = query.data !== undefined;
+  const isLoading = query.isPending || (query.isError && query.isFetching && !hasLayout);
+  const isError = query.isError && !hasLayout;
   const widgets = query.data ?? [];
 
   function move(from: number, to: number) {
@@ -51,18 +54,21 @@ export function DashboardScreen({ definitions = widgetDefinitions }: DashboardSc
     <div className={styles.screen} data-testid="dashboard-screen">
       <div className={styles.heading}>
         <h1>{t('title')}</h1>
-        {query.isSuccess && widgets.length > 0 ? addDialog : null}
+        {hasLayout && widgets.length > 0 ? addDialog : null}
       </div>
       {isLoading ? (
         <Skeleton label={t('loading')} testId="dashboard-loading" />
-      ) : query.isError ? (
-        <ErrorState
-          title={t('error.title')}
-          text={t('error.text')}
-          onRetry={() => query.refetch()}
-          testId="dashboard-error"
-          retryTestId="dashboard-retry"
-        />
+      ) : isError ? (
+        <>
+          <ErrorState
+            title={t('error.title')}
+            text={t('error.text')}
+            onRetry={() => query.refetch()}
+            testId="dashboard-error"
+            retryTestId="dashboard-retry"
+          />
+          <FallbackWidget definitions={definitions} />
+        </>
       ) : widgets.length === 0 ? (
         <EmptyState
           title={t('empty.title')}

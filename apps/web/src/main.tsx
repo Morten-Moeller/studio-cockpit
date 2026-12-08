@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { RouterProvider } from 'react-router/dom';
 import type { Demo } from '@studio-cockpit/mock-api/browser';
+import { DemoProvider } from './api/demoContext.tsx';
 import { createAppRouter } from './app/router.tsx';
 import { UnsupportedBrowserScreen } from './app/UnsupportedBrowserScreen.tsx';
 import { createI18n, initialLanguage, readStoredLanguage } from './i18n/i18n.ts';
@@ -33,17 +34,18 @@ async function start(): Promise<void> {
   }
 
   const demo = await startMockApi();
-  const isMockApiRunning = demo !== undefined;
 
   createRoot(container).render(
     <StrictMode>
       <I18nextProvider i18n={i18n}>
-        {isMockApiRunning ? (
-          <QueryClientProvider client={new QueryClient()}>
-            <RouterProvider router={createAppRouter()} />
-          </QueryClientProvider>
-        ) : (
+        {demo === undefined ? (
           <UnsupportedBrowserScreen />
+        ) : (
+          <QueryClientProvider client={new QueryClient()}>
+            <DemoProvider demo={demo}>
+              <RouterProvider router={createAppRouter()} />
+            </DemoProvider>
+          </QueryClientProvider>
         )}
       </I18nextProvider>
     </StrictMode>,

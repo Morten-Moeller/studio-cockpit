@@ -1,5 +1,7 @@
-import { Component, type ReactNode } from 'react';
+import { Component, Suspense, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ErrorState } from '../../ui/ErrorState.tsx';
+import { Skeleton } from '../../ui/Skeleton.tsx';
 
 interface WidgetBoundaryProps {
   title: string;
@@ -30,4 +32,24 @@ export class WidgetBoundary extends Component<WidgetBoundaryProps, WidgetBoundar
     }
     return this.props.children;
   }
+}
+
+interface WidgetContentProps {
+  title: string;
+  children: ReactNode;
+}
+
+export function WidgetContent({ title, children }: WidgetContentProps) {
+  const { t } = useTranslation('dashboard');
+  return (
+    <WidgetBoundary title={t('widgetError.title', { title })} text={t('widgetError.text')}>
+      <Suspense
+        fallback={
+          <Skeleton label={t('widgetLoading', { title })} testId="dashboard-widget-loading" />
+        }
+      >
+        {children}
+      </Suspense>
+    </WidgetBoundary>
+  );
 }
