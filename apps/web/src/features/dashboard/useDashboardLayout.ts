@@ -40,9 +40,9 @@ export function useDashboardLayout(breakpoint: Breakpoint) {
       queryClient.setQueryData(layoutKey(target), previous);
       showToast({ title: t('saveFailed') });
     },
-    onSettled: (_data, _error, { breakpoint: target }) => {
+    onSettled: () => {
       if (queryClient.isMutating({ mutationKey: MUTATION_KEY }) <= 1) {
-        return queryClient.invalidateQueries({ queryKey: layoutKey(target) });
+        return queryClient.invalidateQueries({ queryKey: MUTATION_KEY });
       }
       return undefined;
     },
