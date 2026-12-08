@@ -259,7 +259,7 @@ Tests:
 | A7 | `apps/web/e2e/uploads.spec.ts`: shows the photo section with the empty state; shows the loading state during the latency |
 | A8 | `apps/web/e2e/uploads.spec.ts`: downscales a large image before the upload; keeps the size of a small image; keeps the photo after a reload; `apps/web/src/features/orders/photos/photoSize.test.ts`: fits the size within the longest edge |
 | A9 | `apps/web/e2e/uploads.spec.ts`: uploads the files dropped on the drop zone |
-| A10 | `apps/web/e2e/uploads.spec.ts`: uploads a photo from the camera input on touch devices; shows no camera button with a mouse |
+| A10 | `apps/web/e2e/uploads.spec.ts`: uploads a photo from the camera input on touch devices and shows no camera button with a mouse |
 | A11 | `apps/web/e2e/uploads.spec.ts`: shows the preview and the progress of each file; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: uploads the files one after another |
 | A12 | `apps/web/e2e/uploads.spec.ts`: revokes every preview url; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: revokes the preview urls on unmount |
 | A13 | `apps/web/e2e/uploads.spec.ts`: rejects a file that is not an image of an allowed type; `apps/web/src/features/orders/photos/OrderPhotos.test.tsx`: rejects a file that cannot be decoded; rejects a result larger than the limit |

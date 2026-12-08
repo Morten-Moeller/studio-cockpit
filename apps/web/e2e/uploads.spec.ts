@@ -226,12 +226,20 @@ test.describe('order without photos', () => {
     ]);
   });
 
-  test('uploads a photo from the camera input on touch devices', async ({ page }, testInfo) => {
-    test.skip(!isTouch(testInfo), 'The camera button needs a touch pointer.');
+  test('uploads a photo from the camera input on touch devices and shows no camera button with a mouse', async ({
+    page,
+  }, testInfo) => {
     await openFirstOrder(page);
     await waitForEmptyList(page);
     const camera = page.getByTestId('orders-photos-camera');
     const input = page.getByTestId('orders-photos-camera-input');
+    await expect(page.getByTestId('orders-photos-choose')).toBeVisible();
+
+    if (!isTouch(testInfo)) {
+      await expect(camera).toHaveCount(0);
+      await expect(input).toHaveCount(0);
+      return;
+    }
 
     await expect(camera).toBeVisible();
     await expect(input).toHaveAttribute('accept', 'image/*');
@@ -246,16 +254,6 @@ test.describe('order without photos', () => {
     await expect(items(page).first().getByTestId('orders-photos-item-name')).toHaveText(
       'kamera.jpg',
     );
-  });
-
-  test('shows no camera button with a mouse', async ({ page }, testInfo) => {
-    test.skip(isTouch(testInfo), 'The camera button is shown with a touch pointer.');
-    await openFirstOrder(page);
-    await waitForEmptyList(page);
-
-    await expect(page.getByTestId('orders-photos-choose')).toBeVisible();
-    await expect(page.getByTestId('orders-photos-camera')).toHaveCount(0);
-    await expect(page.getByTestId('orders-photos-camera-input')).toHaveCount(0);
   });
 
   test('revokes every preview url', async ({ page }) => {
