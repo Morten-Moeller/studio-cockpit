@@ -1,14 +1,14 @@
 ---
 id: "0013"
 title: Performance
-status: Review
+status: done
 risk: high
 adrs: ["0013"]
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-08
-pr: ""
-note: "freigegeben in der Session"
+pr: "#20"
+note: "alle Kriterien erfüllt"
 ---
 
 # Performance
