@@ -41,6 +41,8 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 | Modul | Inhalt | Nutzt |
 |---|---|---|
 | `apps/web/src/features/<feature>/` | Bildschirme, `route.tsx`, `messages/`, Tests eines Features | `ui`, `api`, `i18n`, `packages/schema`, aus `shell` nur den Typ `NavigationEntry` |
+| `apps/web/src/features/dashboard/` | Dashboard: Raster, Dashboard-Layout je Geräteklasse, Widget-Registry (`widgetRegistry.ts`, ADR 0011) | wie jedes Feature; Widgets nur über `import.meta.glob` in `widgetRegistry.ts` |
+| `apps/web/src/features/widgets/<widget>/` | ein Widget des Dashboards: `widget.tsx` mit `widget` (`type`, `component` mit `React.lazy`), Inhalt, `messages/`, Tests | wie jedes Feature; nichts aus `dashboard` |
 | `apps/web/src/app/` | Router, Bildschirm „Seite nicht gefunden“ | `shell`, Features nur über `import.meta.glob` |
 | `apps/web/src/shell/` | App-Shell als Layout-Route: Navigation, Sprachauswahl, Auswahl des Farbschemas, Region der Meldungen | `ui`, `i18n` |
 | `apps/web/src/styles/` | CSS-Variablen in hellem und dunklem Farbschema (`light-dark()`), globale Regeln, Schicht `@layer ui-sdk`; einmal in `main.tsx` importiert | – |
@@ -53,8 +55,10 @@ Abhängigkeitsrichtung der Pakete: `apps/web` → `packages/mock-api` → `packa
 | `packages/mock-api/src/platform/` | technischer Code ohne Fachbegriffe (Problem Details) | `packages/schema` |
 
 Routen und Handler werden je Feature-Verzeichnis registriert: eine Datei `route.tsx` oder
-`handlers.ts` genügt, keine zentrale Datei nennt ein Feature. Ein Feature importiert kein anderes
-Feature. Details: `project-rules/frontend.md`, `project-rules/backend.md`.
+`handlers.ts` genügt, keine zentrale Datei nennt ein Feature. Widgets werden ebenso registriert:
+eine Datei `apps/web/src/features/widgets/<widget>/widget.tsx` genügt; die Widget-Registry des
+Dashboards sammelt sie, keine andere Datei nennt ein Widget (ADR 0011). Ein Feature importiert
+kein anderes Feature, außer dieser Registry. Details: `project-rules/frontend.md`, `project-rules/backend.md`.
 
 Abweichungen von Grundregeln: T1.2 und T3.5 (ADR 0003).
 
