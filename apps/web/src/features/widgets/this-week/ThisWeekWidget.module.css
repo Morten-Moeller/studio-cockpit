@@ -54,6 +54,7 @@
 
 .dayEmpty {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -120,7 +121,7 @@
 
 @container (width >= 30rem) {
   .days {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-1);
   }
 
@@ -137,5 +138,11 @@
 
   .title {
     max-width: 100%;
+  }
+}
+
+@container (width >= 40rem) {
+  .days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }

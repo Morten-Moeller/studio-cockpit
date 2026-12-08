@@ -127,7 +127,15 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
   AA). Controls are at least `var(--size-target)` large (24 px, 44 px with `pointer: coarse`).
   Transitions use `var(--motion-duration)` (0 ms with `prefers-reduced-motion: reduce`).
 - Navigation forms by width: bottom bar below 600 px, rail from 600 to 1279 px, sidebar from
-  1280 px.
+  1280 px. Below 600 px `shell-main` scrolls itself (`overflow-y: auto`, the shell has the height
+  of the window) and the bottom bar lies outside the scrolled area, so no content and no focused
+  control lies under the bar (Spec 0014).
+- Navigation entries are `NavLink` with `end` only for `/`: an entry is the current page
+  (`aria-current="page"`) on its path and on every path below it (`/auftraege/<id>`).
+- Long words: `body` breaks long words (`overflow-wrap: break-word`, `hyphens: auto` with `lang`
+  on `<html>`). A text that must stay on one line ends with `text-overflow: ellipsis`
+  (`overflow: hidden`, `white-space: nowrap`). No content is wider than its box (geprüft:
+  `apps/web/e2e/long-words.spec.ts`).
 - Device classes of the dashboard (`Breakpoint`) by window width: `PHONE` below 600 px, `TABLET`
   600 to 1279 px, `DESKTOP` 1280 to 1919 px, `WIDE` from 1920 px
   (`apps/web/src/features/dashboard/useBreakpoint.ts`). Every device class has its own dashboard
@@ -150,7 +158,9 @@ The application is `apps/web`. Decisions: ADR 0001 (stack), 0002 (contract), 000
 - Calendar days and weeks are computed in the time zone of the browser; the end-to-end tests run
   in `Europe/Berlin`.
 - Accessibility: keyboard reachable, labelled controls (geprüft: eslint `jsx-a11y` strict).
-  Findings on colour values are reported, not fixed.
+  WCAG 2.2 AA through axe on every view in `make e2e`, with target sizes and a walk with `Tab`
+  (geprüft: `apps/web/e2e/accessibility.spec.ts`, `project-rules/testing.md`). Findings on
+  colour values are reported, not fixed.
 - Input methods (Spec 0012): no function only through Hover. A rule with `:hover` sets only
   `color`, `background-color`, `border-color` or `text-decoration`; no source file uses
   `onMouseEnter`, `onMouseOver`, `onPointerEnter` or `onPointerOver` (geprüft:

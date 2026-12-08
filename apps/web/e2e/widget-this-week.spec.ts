@@ -236,9 +236,18 @@ test('arranges the content for the width of the card', async ({ page }) => {
   );
   expect(tops).toHaveLength(7);
 
+  const rows = new Set(tops.map((top) => Math.round(top)));
   if (width < 30 * rem) {
     for (let index = 1; index < tops.length; index += 1) {
       expect(tops[index]).toBeGreaterThan(tops[index - 1] ?? 0);
+    }
+  } else if (width < 40 * rem) {
+    expect(rows.size).toBe(2);
+    for (const top of tops.slice(1, 4)) {
+      expect(Math.abs(top - (tops[0] ?? 0))).toBeLessThan(1);
+    }
+    for (const top of tops.slice(5)) {
+      expect(Math.abs(top - (tops[4] ?? 0))).toBeLessThan(1);
     }
   } else {
     for (const top of tops) {

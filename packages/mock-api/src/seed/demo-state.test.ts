@@ -12,6 +12,7 @@ import {
 import { buildCustomer, buildNote, buildOrder } from './builders.ts';
 import { applyTestState, createDemo, EXAMPLE_DATA_KEY, ensureExampleData } from './demo-state.ts';
 import { createExampleData } from './example-data.ts';
+import { LONG_WORDS } from './long-words.ts';
 
 const FIRST_START = new Date('2026-11-01T08:00:00.000Z');
 const RESET_TIME = new Date('2026-12-08T10:30:00.000Z');
@@ -243,6 +244,38 @@ describe('test states', () => {
     expect(stores.dashboardLayouts).toEqual([]);
     expect(stores.photos).toEqual([]);
     expect(stores.photoContents).toEqual([]);
+  });
+
+  it('writes the example data and the long words for the state long-words', async () => {
+    const data = createExampleData({ now: RESET_TIME });
+    const text = LONG_WORDS.join(' ');
+
+    await applyTestState('long-words', { now: RESET_TIME });
+
+    const stores = await snapshot();
+    expect(stores.metaKeys).toEqual([EXAMPLE_DATA_KEY]);
+    expect(stores.customers).toHaveLength(data.customers.length + 1);
+    expect(stores.orders).toHaveLength(data.orders.length + 1);
+    expect(stores.notes).toHaveLength(data.notes.length + 1);
+    expect(stores.customers).toEqual(expect.arrayContaining(data.customers));
+    expect(stores.orders).toEqual(expect.arrayContaining(data.orders));
+    expect(stores.notes).toEqual(expect.arrayContaining(data.notes));
+    for (const customer of stores.customers) {
+      expect(Customer.parse(customer)).toEqual(customer);
+    }
+    for (const order of stores.orders) {
+      expect(Order.parse(order)).toEqual(order);
+    }
+    for (const note of stores.notes) {
+      expect(Note.parse(note)).toEqual(note);
+    }
+    const customer = stores.customers.find((item) => item.name.includes(LONG_WORDS[0]));
+    const order = stores.orders.find((item) => item.title.includes(LONG_WORDS[0]));
+    expect(customer?.name).toContain(LONG_WORDS[1]);
+    expect(order?.customerId).toBe(customer?.id);
+    expect(order?.location).toContain(LONG_WORDS[1]);
+    expect(order?.shootAt).toBe('2026-12-09T09:00:00.000Z');
+    expect(stores.notes.map((note) => note.text)).toContain(text);
   });
 
   it('writes no example data after the state empty', async () => {

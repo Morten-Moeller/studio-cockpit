@@ -1,0 +1,6 @@
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--size-target);
+  min-height: var(--size-target);
+}

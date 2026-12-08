@@ -1,5 +1,5 @@
 ---
-sources: [apps/web/playwright.config.ts, apps/web/e2e/fixtures.ts, packages/mock-api/src/seed/demo-state.ts, packages/mock-api/src/seed/builders.ts, apps/web/vite.config.ts, apps/web/src/test/setup.ts, scripts/free-port.ts, Makefile, package.json, scripts/check-bundle-budget.ts, apps/web/e2e/performance/playwright.config.ts, apps/web/e2e/performance/web-vitals.perf.ts, .github/workflows/performance.yml]
+sources: [apps/web/playwright.config.ts, apps/web/e2e/fixtures.ts, apps/web/e2e/accessibility.ts, packages/mock-api/src/seed/demo-state.ts, packages/mock-api/src/seed/builders.ts, apps/web/vite.config.ts, apps/web/src/test/setup.ts, scripts/free-port.ts, Makefile, package.json, scripts/check-bundle-budget.ts, apps/web/e2e/performance/playwright.config.ts, apps/web/e2e/performance/web-vitals.perf.ts, .github/workflows/performance.yml]
 ---
 
 # Testing rules
@@ -81,12 +81,30 @@ a container) and T3.5 (no command line command for test data).
 - The browser locale is `de-DE`, the time zone `Europe/Berlin`.
 - Fixture: a spec that needs a test data state or a network state imports `test` and `expect`
   from `apps/web/e2e/fixtures.ts` and sets the options with `test.use({ demoState, network })`.
-  `demoState` is `fresh`, `example-data` or `empty`; `network` sets the network simulator
+  `demoState` is `fresh`, `example-data`, `empty` or `long-words`; `network` sets the network simulator
   (`latencyMs`, `errorRatePercent`, `offline`; missing fields get the defaults). The fixture
   writes the E2E setup with `context.addInitScript` and a new `id` per test; `startDemo()`
   applies it before the worker starts and once per `id`, so a reload keeps the data. Without an
   option the simulator has the defaults and a new context starts with `example-data`.
 
+- Accessibility (Spec 0014): `apps/web/e2e/accessibility.spec.ts` holds a table of every view
+  (route, test data state, network, open overlay). Rule: a new view gets a row in the table of
+  the views. Per row it checks axe in the light and the dark colour scheme, the target size of
+  every visible control (44 px on `phone`, `tablet-portrait`, `tablet-landscape`, 24 px on
+  `desktop` and `wide`) and a walk with `Tab` (visible focus indicator, centre not under the
+  navigation). `expectNoAxeFindings(page, view)` from `apps/web/e2e/accessibility.ts` runs
+  `@axe-core/playwright` with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` and
+  `best-practice`, without `disableRules` and without `exclude`; results with the status
+  `incomplete` go to the annotations of the test. The axe tests run with `reducedMotion:
+  'reduce'` and wait for running animations with an end, so axe does not measure colours during
+  a transition. No fixed pause.
+- Long words (Spec 0014): `apps/web/e2e/long-words.spec.ts` with the state `long-words` checks
+  every view without an overlay in German and English for horizontal overflow.
+- Error of one request: a test that needs only one request to fail (and not every request, as
+  the network simulator does) replaces `window.fetch` for that request with
+  `page.addInitScript` and rejects it with `TypeError('Failed to fetch')` (`failNotesRead` in
+  `apps/web/e2e/accessibility.ts`). That is a double of the network of the browser (T1.4), not
+  of an own module.
 - Drag and drop (Spec 0008): with the mouse through `page.mouse` (`down`, `move` with `steps`,
   `up`); with touch through `page.context().newCDPSession(page)` and `Input.dispatchTouchEvent`
   (`touchStart`, several `touchMove`, `touchEnd`), which Chromium turns into pointer events of the
@@ -118,7 +136,10 @@ a container) and T3.5 (no command line command for test data).
   directly and by Playwright through the fixture `apps/web/e2e/fixtures.ts` (option `demoState`).
 - Named states: `fresh` (all stores empty, no mark: the next start writes the example data),
   `example-data` (the initial state: example data of `now` and the mark), `empty` (all stores
-  empty with the mark: the next start writes nothing). Playwright gives every test a new context;
+  empty with the mark: the next start writes nothing), `long-words` (the example data and the
+  mark, plus one customer, one order on the next day at 10:00 Europe/Berlin and one note with
+  the long words `Grundstücksverkehrsgenehmigungszuständigkeitsübertragungsverordnung` and
+  `Rechtsschutzversicherungsgesellschaften`, Spec 0014). Playwright gives every test a new context;
   `apps/web/src/test/setup.ts` gives every Vitest test a new `IDBFactory` (`fresh`).
 - In Vitest, `now`, `random` and `wait` of the example data and the network simulator are fixed
   values of the test.

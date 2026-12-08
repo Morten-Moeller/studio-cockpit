@@ -27,6 +27,12 @@ body {
   color: var(--color-text);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-normal);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+button {
+  hyphens: manual;
 }
 
 h1,

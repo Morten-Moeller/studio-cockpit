@@ -88,6 +88,18 @@
   outline: none;
 }
 
+@media (width < 600px) {
+  .shell {
+    height: 100dvh;
+  }
+
+  .main {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media (width >= 600px) {
   .shell {
     grid-template-columns: var(--size-rail) minmax(0, 1fr);

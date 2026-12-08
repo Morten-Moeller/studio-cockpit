@@ -7,13 +7,14 @@ import {
   storeNetworkSettings,
   type NetworkSimulator,
 } from '../platform/network-simulator.ts';
-import { createExampleData } from './example-data.ts';
+import { createExampleData, type ExampleData } from './example-data.ts';
+import { createLongWordsData } from './long-words.ts';
 
 export const EXAMPLE_DATA_KEY = 'exampleData';
 
 export const APPLIED_E2E_SETUP_KEY = 'e2eSetup';
 
-export const TestState = z.enum(['fresh', 'example-data', 'empty']);
+export const TestState = z.enum(['fresh', 'example-data', 'empty', 'long-words']);
 
 export type TestState = z.infer<typeof TestState>;
 
@@ -39,8 +40,7 @@ function writeMarker(transaction: WriteTransaction, now: Date): Promise<unknown>
     .put({ createdAt: timestamp, updatedAt: timestamp }, EXAMPLE_DATA_KEY);
 }
 
-function writeExampleData(transaction: WriteTransaction, now: Date): Promise<unknown>[] {
-  const data = createExampleData({ now });
+function writeData(transaction: WriteTransaction, data: ExampleData): Promise<unknown>[] {
   const customers = transaction.objectStore('customers');
   const orders = transaction.objectStore('orders');
   const notes = transaction.objectStore('notes');
@@ -48,8 +48,11 @@ function writeExampleData(transaction: WriteTransaction, now: Date): Promise<unk
     ...data.customers.map((customer) => customers.put(customer)),
     ...data.orders.map((order) => orders.put(order)),
     ...data.notes.map((note) => notes.put(note)),
-    writeMarker(transaction, now),
   ];
+}
+
+function writeExampleData(transaction: WriteTransaction, now: Date): Promise<unknown>[] {
+  return [...writeData(transaction, createExampleData({ now })), writeMarker(transaction, now)];
 }
 
 function abortQuietly(transaction: WriteTransaction): void {
@@ -87,6 +90,10 @@ async function replaceAll(database: CockpitDatabase, state: TestState, now: Date
     }
     if (state === 'example-data') {
       requests.push(...writeExampleData(transaction, now));
+    }
+    if (state === 'long-words') {
+      requests.push(...writeExampleData(transaction, now));
+      requests.push(...writeData(transaction, createLongWordsData({ now })));
     }
     if (state === 'empty') {
       requests.push(writeMarker(transaction, now));
