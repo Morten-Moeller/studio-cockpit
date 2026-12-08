@@ -102,7 +102,7 @@ Welle getrennte Bereiche ändern, legt 0001 drei Dinge fest:
 
 Das Datenmodell (Zod-Schemas und IndexedDB-Schema mit Versionsnummer) entsteht in 0002. Braucht
 eine spätere Spec eine neue Version des IndexedDB-Schemas, läuft sie allein in ihrer Welle
-(`wave_exclusive`). Nach Welle 7 ist die Demo vorzeigbar; Welle 8 ist Feinschliff.
+(`wave_exclusive`). Nach Welle 7 ist die Demo vorzeigbar; die Wellen 8 und 9 sind Feinschliff.
 
 Am 2026-12-08 umgeplant: 0007 von Welle 4 nach Welle 6, weil 0007 und 0008 beide den
 Schreib-Helfer in `apps/web/src/api/http.ts` und 0006 und 0007 beide
@@ -115,6 +115,10 @@ bricht die Prüfung des Platzhalters in `apps/web/e2e/dashboard.spec.ts`, und da
 bei „offline“ nur noch den Fehlerzustand ohne die Karte, die „offline“ wieder abschaltet; beides
 behebt 0016 (ADR 0012). Danach können 0009, 0010 und 0011 parallel in Welle 6 laufen und ihre
 Fehlerzustände über die Karte im Browser prüfen. 0007 rückt in Welle 7 zu 0012 und 0013.
+
+Am 2026-12-08 umgeplant (Welle 7): 0013 läuft allein in Welle 8. Sein Budget für das initiale
+JavaScript (Messung 272 KiB gzip) würde parallel die Pull Requests von 0007 und 0012 blockieren,
+und Lazy Routes ändern die `route.tsx` aller Features. 0014 und 0015 folgen in Welle 9.
 
 | Spec | Titel | Welle | Hängt ab von | Bereiche | Risiko |
 |---|---|---|---|---|---|
@@ -131,9 +135,9 @@ Fehlerzustände über die Karte im Browser prüfen. 0007 rückt in Welle 7 zu 00
 | 0016 | Widget „Netzwerk-Simulator“: Karte im Dashboard mit Latenz, Fehlerquote, Offline und „Demo zurücksetzen“; Einstellungen bleiben beim Wechsel der Ansicht und nach Neuladen erhalten; im Anfangslayout jeder Geräteklasse enthalten | 5 | 0005, 0008 | `apps/web/src/features/widgets/network-simulator/`, `apps/web/src/api/demoContext.tsx`, `apps/web/src/main.tsx`, `apps/web/src/features/dashboard/`, `apps/web/e2e/dashboard.spec.ts`, `packages/mock-api/src/node.ts`, `project-rules/` | medium |
 | 0011 | Foto-Upload am Auftrag: Drag & drop, Kamera auf Touch-Geräten, Verkleinern im Browser, Fortschritt, Vorschau, Prüfung von Typ und Größe in der Mock-API mit dem gemeinsamen Schema, Speicherung in IndexedDB mit Obergrenze je Auftrag | 6 | 0006 | `packages/mock-api/src/uploads/`, `apps/web/src/features/orders/photos/`, `apps/web/src/features/orders/` (Detailansicht), `apps/web/src/api/http.ts` (`sendForm`) | medium |
 | 0012 | Eingabearten: Tastenkürzel und Befehlspalette am Desktop, Wisch-Aktionen in der Liste auf Touch, Menüs per Tap statt Hover | 7 | 0006, 0009 | `apps/web/src/shell/`, `apps/web/src/features/orders/` | medium |
-| 0013 | Performance: Code-Splitting prüfen, Bundle-Budget als Gate, Messung der Core Web Vitals in der CI | 7 | 0009, 0010, 0011 | `apps/web/vite.config.ts`, `apps/web/scripts/`, `.github/workflows/` | high |
-| 0014 | Barrierefreiheit und Geräte-Matrix: axe in Playwright auf jeder Ansicht und jedem Geräteprojekt, reduzierte Bewegung, Test mit langen deutschen Wörtern, Befunde beheben | 8 | 0012, 0013 | `apps/web/e2e/`, Korrekturen in `apps/web/src/` | medium |
-| 0015 | README und Demo: Live-Link, ein GIF je Geräteklasse, Abschnitt „Design-Entscheidungen“, Abschnitt „Netzwerk-Simulator“, „Nächste Schritte“ mit echtem Backend und PWA | 8 | 0013 | `README.md`, `docs/assets/` | low |
+| 0013 | Performance: Code-Splitting prüfen, Bundle-Budget als Gate, Messung der Core Web Vitals in der CI | 8 | 0009, 0010, 0011 | `apps/web/vite.config.ts`, `apps/web/scripts/`, `.github/workflows/`, `apps/web/src/app/router.tsx`, `apps/web/src/features/*/route.tsx` (Lazy Routes), `project-rules/` | high |
+| 0014 | Barrierefreiheit und Geräte-Matrix: axe in Playwright auf jeder Ansicht und jedem Geräteprojekt, reduzierte Bewegung, Test mit langen deutschen Wörtern, Befunde beheben | 9 | 0012, 0013 | `apps/web/e2e/`, Korrekturen in `apps/web/src/` | medium |
+| 0015 | README und Demo: Live-Link, ein GIF je Geräteklasse, Abschnitt „Design-Entscheidungen“, Abschnitt „Netzwerk-Simulator“, „Nächste Schritte“ mit echtem Backend und PWA | 9 | 0013 | `README.md`, `docs/assets/` | low |
 
 ## Entschiedene Fragen
 
