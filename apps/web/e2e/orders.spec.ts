@@ -190,6 +190,27 @@ async function swipeLeft(page: Page, row: Locator, ratio: number): Promise<void>
   await gesture.end();
 }
 
+async function ignoresMouseDrag(page: Page): Promise<void> {
+  const patches = countPatches(page);
+  if (!page.url().includes('status=')) {
+    await openOrders(page, '?status=REQUESTED');
+  }
+  const { row } = await firstOrder(page);
+  const status = await row.getAttribute('data-status');
+  const box = await boxOf(row);
+  const start = await row.boundingBox();
+  const from = { x: (start?.x ?? 0) + box.width * 0.85, y: (start?.y ?? 0) + box.height / 2 };
+
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x - box.width * 0.6, from.y, { steps: 12 });
+  await expect(page.getByTestId('orders-swipe-label')).toHaveCount(0);
+  await page.mouse.up();
+
+  expect(await row.getAttribute('data-status')).toBe(status);
+  expect(patches()).toBe(0);
+}
+
 async function openFilters(page: Page): Promise<void> {
   await page.getByTestId('orders-filter-open').click();
   await expect(page.getByTestId('ui-drawer')).toBeVisible();
@@ -686,8 +707,7 @@ test.describe('example data', () => {
     await expect(search).toHaveValue('');
   });
 
-  test('does not open the status menu on hover', async ({ page }, testInfo) => {
-    test.skip(isTouch(testInfo), 'Touch devices have no hover.');
+  test('does not open the status menu on hover', async ({ page }) => {
     await openOrders(page);
 
     await rows(page).first().getByTestId('orders-status-menu').hover();
@@ -696,8 +716,7 @@ test.describe('example data', () => {
     await expect(page.getByTestId('ui-menu')).toHaveCount(0);
   });
 
-  test('changes the status with the keyboard', async ({ page }, testInfo) => {
-    test.skip(isTouch(testInfo), 'Touch devices change the status with a tap or a swipe.');
+  test('changes the status with the keyboard', async ({ page }) => {
     const { row, orderId } = await orderWithStatus(page, 'REQUESTED');
     const trigger = row.getByTestId('orders-status-menu');
 
@@ -786,8 +805,13 @@ test.describe('example data', () => {
     await noHorizontalScroll(page);
   });
 
-  test('changes the status with a swipe', async ({ page }, testInfo) => {
-    test.skip(!isTouch(testInfo), 'The swipe is a touch gesture.');
+  test('changes the status with a swipe and ignores a drag with the mouse', async ({
+    page,
+  }, testInfo) => {
+    if (!isTouch(testInfo)) {
+      await ignoresMouseDrag(page);
+      return;
+    }
     const { row, orderId, title } = await orderWithStatus(page, 'REQUESTED');
     const box = await row.boundingBox();
     expect(box).not.toBeNull();
@@ -817,7 +841,11 @@ test.describe('example data', () => {
   });
 
   test('cancels a short swipe', async ({ page }, testInfo) => {
-    test.skip(!isTouch(testInfo), 'The swipe is a touch gesture.');
+    if (!isTouch(testInfo)) {
+      await openOrders(page, '?status=DELIVERED');
+      await ignoresMouseDrag(page);
+      return;
+    }
     const patches = countPatches(page);
     await openOrders(page, '?status=REQUESTED');
     const { row } = await firstOrder(page);
@@ -839,8 +867,17 @@ test.describe('example data', () => {
   });
 
   test('scrolls the list with a vertical swipe', async ({ page }, testInfo) => {
-    test.skip(!isTouch(testInfo), 'The swipe is a touch gesture.');
     const patches = countPatches(page);
+    if (!isTouch(testInfo)) {
+      await openOrders(page, '?status=REQUESTED');
+      await page.getByTestId('orders-scroll').hover();
+      await page.mouse.wheel(0, 200);
+      await expect
+        .poll(() => page.getByTestId('orders-scroll').evaluate((element) => element.scrollTop))
+        .toBeGreaterThan(0);
+      expect(patches()).toBe(0);
+      return;
+    }
     await openOrders(page, '?status=REQUESTED');
     const scroll = page.getByTestId('orders-scroll');
     const { row } = await firstOrder(page);
@@ -856,25 +893,6 @@ test.describe('example data', () => {
 
     await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
     await expect(row.getByTestId('orders-row-status')).toHaveText('Angefragt');
-    expect(patches()).toBe(0);
-  });
-
-  test('ignores a drag with the mouse', async ({ page }, testInfo) => {
-    test.skip(isTouch(testInfo), 'The mouse has no swipe action.');
-    const patches = countPatches(page);
-    await openOrders(page, '?status=REQUESTED');
-    const { row } = await firstOrder(page);
-    const box = await boxOf(row);
-    const start = await row.boundingBox();
-    const from = { x: (start?.x ?? 0) + box.width * 0.85, y: (start?.y ?? 0) + box.height / 2 };
-
-    await page.mouse.move(from.x, from.y);
-    await page.mouse.down();
-    await page.mouse.move(from.x - box.width * 0.6, from.y, { steps: 12 });
-    await expect(page.getByTestId('orders-swipe-label')).toHaveCount(0);
-    await page.mouse.up();
-
-    expect(await row.getAttribute('data-status')).toBe('REQUESTED');
     expect(patches()).toBe(0);
   });
 

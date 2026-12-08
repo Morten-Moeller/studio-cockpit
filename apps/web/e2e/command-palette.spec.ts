@@ -77,8 +77,7 @@ test('opens the command palette with the button and closes it with escape', asyn
   await expect(open).toBeFocused();
 });
 
-test('opens the command palette with the keyboard shortcut', async ({ page }, testInfo) => {
-  test.skip(isTouch(testInfo), 'Touch devices open the palette with the button.');
+test('opens the command palette with the keyboard shortcut', async ({ page }) => {
   await openShell(page, '/auftraege');
   await expect(page.getByTestId('shell-command-open').locator('kbd')).toHaveText(PALETTE_HINT);
 
@@ -164,8 +163,7 @@ test('searches the orders from the command palette', async ({ page }, testInfo) 
   }
 });
 
-test('shows the shortcut help with the question mark key', async ({ page }, testInfo) => {
-  test.skip(isTouch(testInfo), 'Touch devices open the help from the palette.');
+test('shows the shortcut help with the question mark key', async ({ page }) => {
   await openShell(page);
 
   await page.keyboard.press('?');
@@ -200,8 +198,7 @@ test('opens the shortcut help from the command palette', async ({ page }, testIn
   expect(rows.some((row) => row.endsWith('Befehlspalette öffnen'))).toBe(true);
 });
 
-test('types a question mark into a text field', async ({ page }, testInfo) => {
-  test.skip(isTouch(testInfo), 'The question mark key is a shortcut of the keyboard.');
+test('types a question mark into a text field', async ({ page }) => {
   await openShell(page, '/auftraege');
   const search = page.getByTestId('orders-search');
 
