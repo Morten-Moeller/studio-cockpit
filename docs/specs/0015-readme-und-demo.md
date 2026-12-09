@@ -1,14 +1,14 @@
 ---
 id: "0015"
 title: README und Demo
-status: Review
+status: done
 risk: medium
 adrs: []
 owner: Morten Möller
 created: 2026-12-08
 updated: 2026-12-09
-pr: ""
-note: "freigegeben in der Session"
+pr: "#22"
+note: "alle Kriterien erfüllt"
 ---
 
 # README und Demo
